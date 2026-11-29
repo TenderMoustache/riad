@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-season="autumn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Mohamed Berrada</title>
+<meta name="description" content="Current work, data and code, and ideas on ice.">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="https://mohamedberrada.com/about.html#ai">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="Mohamed Berrada · Letters" href="feed.xml">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap-wide">
+    <a class="site-name" href="index.html">Mohamed Berrada <span lang="ar">محمد برادة</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="about.html">About</a>
+      <a href="cv.html">CV</a>
+      <a href="publications.html">Publications</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="talks.html">Talks</a>
+      <a href="teaching.html">Teaching</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="crumb"><a href="index.html"><bdi lang="ar">الدار</bdi></a> › <a href="rooms/matbakh.html"><bdi lang="ar">المطبخ</bdi></a></p>
+  <h1>Projects</h1>
+
+  <h2 class="furniture" id="stove">Current work <span>· on the stove</span></h2>
+
+  <h3 id="roads">But They Built Roads</h3>
+  <p class="small muted">Colonial infrastructure · agent-based modelling · <span class="status">forthcoming</span></p>
+  <p>People still say colonialism at least left railways behind. So I put a slime mould on the map.
+    <em>Physarum polycephalum</em> is a single-celled organism that finds efficient networks between food sources. In the simulation,
+    the food sources are Africa's largest city clusters. Wherever it starts, it grows a continental grid that ties cities to each other.
+    The colonial railways do something else: they run from mine to port.</p>
+  <figure>
+    <img src="assets/img/physarum-africa-seven-starts.jpg" alt="Seven small maps of Africa, each showing a white branching network grown by a simulated slime mould from a different starting city: Algiers, Addis Ababa, Nairobi, Casablanca, Cairo, Johannesburg, Lagos. All produce a dense connected grid across the continent." loading="lazy" width="1000" height="1000">
+    <figcaption>Seven starting cities, seven networks. Each one connects the continent. Simulation in NetLogo, adapted from Heidacker &amp; Wilensky (2021); city data from Africapolis (2022).</figcaption>
+  </figure>
+  <p>The project won the Good Interventions Design Competition at Parsons School of Design (2025) and is part of the permanent exhibition.
+    The paper is forthcoming in <em>Development and Change</em>; see <a href="publications.html#roads">publications</a>.</p>
+
+  <h3>African Anthropocenes, European Structures</h3>
+  <p class="small muted">Book · Doha Institute for Graduate Studies</p>
+  <p>The book starts from the colonial rupture. Colonial rule did more than extract. It cut African institutions off from their own
+    evolution, locked economies into subordinate positions in world markets, and built infrastructure for extraction rather than
+    connection. Those structures are still standing. The book traces them, then asks what a reflective decolonisation would look like:
+    not a rejection of modernity, but the freedom to choose what to adopt, adapt or refuse.</p>
+
+  <h3>Dependency, measured again</h3>
+  <p class="small muted">Political economy · data · with colleagues at the Doha Institute</p>
+  <p>Huang and Slomczynski measured dependency on three axes (trade, debt and investment), but only for one year in the 1980s.
+    I'm updating their measure to the present, as a panel over many years, and adding raw materials and labour. Migrants drain skills from poorer
+    countries and send money back to them, so labour cuts both ways. My hunch is that dependency behaves like
+    whack-a-mole: push it down on one axis and it comes up on another.</p>
+
+  <h3>Teaching machines to read protests</h3>
+  <p class="small muted">AI · World Protests 2026 update · Friedrich-Ebert-Stiftung</p>
+  <p>The World Protests database started as hand-coded news reports. For the 2026 update I'm building an agentic AI pipeline that reads
+    unstructured text and turns it into structured data: who protested, about what, against whom, and with what result. The
+    principles are the same ones I teach: the method is disclosed, every source is checked, and humans make the final call.</p>
+
+  <h3>Rationality as bio-optimisation</h3>
+  <p class="small muted">Thinking · <span class="status idea">just lit</span></p>
+  <p>Economists treat rationality as a special human faculty. But a slime mould with no brain can solve a network problem better than
+    an empire did. What if rationality is just one more way living things optimise?</p>
+
+  <h2 class="furniture" id="counter">Data &amp; code <span>· on the counter, free to cook with</span></h2>
+  <ul class="works">
+    <li><div class="work-title">World Protests database, 2006–2020</div>
+      <div class="work-meta">About 2,800 protest events in 101 countries, hand-coded · <span class="muted">link coming</span></div></li>
+    <li><div class="work-title">Slime-mould network model</div>
+      <div class="work-meta">NetLogo model behind <em>But They Built Roads</em> · <span class="muted">released with the paper</span></div></li>
+    <li><div class="work-title">Protest text-to-data pipeline</div>
+      <div class="work-meta">Agentic AI pipeline for the 2026 update · <span class="muted">open-sourced when stable</span></div></li>
+  </ul>
+
+  <h2 class="furniture" id="fridge">Ideas on ice <span>· in the fridge</span></h2>
+  <ul class="works">
+    <li><div class="work-title">A diaspora contribution scheme</div>
+      <div class="work-meta">Policy paper idea: Moroccans abroad paying into social security at home, so their earnings become domestic capital instead of private remittances.</div></li>
+    <li><div class="work-title">Fanon's Nightmare: the never-ending colonial status of Africa</div>
+      <div class="work-meta">A title waiting for its paper.</div></li>
+  </ul>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap-wide">
+    <span>Mohamed Berrada · Casablanca &amp; Doha · <a data-mail="mohamed.berrada|gmail.com" href="about.html#contact">email</a> · <a href="feed.xml">RSS</a></span>
+    <span>Writing and photographs <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> unless noted. No trackers, no algorithms. <button class="theme-toggle" type="button">light / dark</button></span>
+  </div>
+</footer>
+</body>
+</html>

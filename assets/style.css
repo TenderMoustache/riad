@@ -1,0 +1,346 @@
+/* Mohamed Berrada — the riad
+   One stylesheet for every room. Colours are tokens so the house can be
+   repainted in one place. */
+
+:root {
+  --paper: #f6f1e7;
+  --paper-2: #efe7d8;
+  --ink: #26221d;
+  --ink-soft: #5c544a;
+  --line: #3a332b;
+  --rule: #d8ccb8;
+  --green: #1f5c4a;      /* zellige green */
+  --terracotta: #b5542f;
+  --saffron: #c9962b;
+  --room-hover: rgba(31, 92, 74, 0.10);
+  --water: #7fa9a0;
+  --leaf: #6f7a4a;  --leaf-2: #85904f;  --leaf-young: #a9b36a;  --leaf-autumn: #c4983f;
+  --leaf-deep: #4f5b30;  --leaf-light: #a3b463;  --young-deep: #7d9140;  --young-light: #cdd889;  --autumn-deep: #a5602a;  --autumn-light: #e2bd55;
+  --orange: #e07b24;  --turning: #c9a23a;  --lemon: #e8c53a;  --lemon-pale: #e3d488;  --green-fruit: #8f9c45;
+  --pomegranate: #b3322a;  --pom-young: #c46a3a;  --pom-flower: #d9482b;  --fig: #6b3d5c;
+  --blossom: #fffdf6;  --pollen: #d9b43a;  --bark: #6b5340;  --bed: #c9b79a;
+  --plaster: #efe5d3;  --cedar: #8a5a3b;  --zellige-1: #1f5c4a;  --zellige-2: #2e5a8a;  --zellige-3: #c9962b;
+  --linen: #faf6ee;  --brass: #c19a4b;  --sky: #cfe0e6;  --sky-dusk: #e8c9a8;  --sky-night: #2c3a4f;  --tea: #9a6a2c;  --cushion: #9c3b2e;
+  --hill-far: #b9c3c4;  --hill: #c7b48a;  --olive: #6f7a4a;  --ruin: #c9ae84;  --snow: #fbfbf7;
+  --house-1: #ece0c8;  --house-2: #e0cba6;  --house-3: #d4b88e;  --tile: #2f7a5a;
+
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --display: "Fraunces", "Newsreader", Georgia, serif;
+  --arabic: "Amiri", "Geeza Pro", serif;
+  --measure: 40rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1915;
+    --paper-2: #24211c;
+    --ink: #ece4d6;
+    --ink-soft: #a89d8c;
+    --line: #d9cfbf;
+    --rule: #3d372f;
+    --green: #6fb39a;
+    --terracotta: #e08a64;
+    --saffron: #e0b65a;
+    --room-hover: rgba(111, 179, 154, 0.14);
+    --water: #4f7f76;
+    --leaf: #7f8c56;  --leaf-2: #93a05c;  --leaf-young: #a3ad66;  --leaf-autumn: #b98d3a;
+    --leaf-deep: #5c6a3a;  --leaf-light: #a6b56b;  --young-deep: #849746;  --young-light: #bfca7e;  --autumn-deep: #a7652f;  --autumn-light: #d6b257;
+    --orange: #e58a3a;  --turning: #c8a347;  --lemon: #e2c650;  --lemon-pale: #cfc287;  --green-fruit: #97a352;
+    --pomegranate: #d0473d;  --pom-young: #cf7a48;  --pom-flower: #e2593b;  --fig: #9a6489;
+    --blossom: #f4efe4;  --pollen: #d9b43a;  --bark: #a58a70;  --bed: #5b5040;
+    --plaster: #2a2620;  --cedar: #a0714f;  --zellige-1: #4f9a80;  --zellige-2: #5c86b8;  --zellige-3: #d4a845;
+    --linen: #2f2b25;  --brass: #c9a55a;  --sky: #26343a;  --sky-dusk: #3a3030;  --sky-night: #151c26;  --tea: #b98444;  --cushion: #b5503f;
+    --hill-far: #3a4447;  --hill: #4d4535;  --olive: #7f8c56;  --ruin: #6b5d48;  --snow: #d8dcdc;
+    --house-1: #5a5142;  --house-2: #51493b;  --house-3: #483f33;  --tile: #4f9a78;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1915;
+  --paper-2: #24211c;
+  --ink: #ece4d6;
+  --ink-soft: #a89d8c;
+  --line: #d9cfbf;
+  --rule: #3d372f;
+  --green: #6fb39a;
+  --terracotta: #e08a64;
+  --saffron: #e0b65a;
+  --room-hover: rgba(111, 179, 154, 0.14);
+  --water: #4f7f76;
+  --leaf: #7f8c56;  --leaf-2: #93a05c;  --leaf-young: #a3ad66;  --leaf-autumn: #b98d3a;
+  --leaf-deep: #5c6a3a;  --leaf-light: #a6b56b;  --young-deep: #849746;  --young-light: #bfca7e;  --autumn-deep: #a7652f;  --autumn-light: #d6b257;
+  --orange: #e58a3a;  --turning: #c8a347;  --lemon: #e2c650;  --lemon-pale: #cfc287;  --green-fruit: #97a352;
+  --pomegranate: #d0473d;  --pom-young: #cf7a48;  --pom-flower: #e2593b;  --fig: #9a6489;
+  --blossom: #f4efe4;  --pollen: #d9b43a;  --bark: #a58a70;  --bed: #5b5040;
+  --plaster: #2a2620;  --cedar: #a0714f;  --zellige-1: #4f9a80;  --zellige-2: #5c86b8;  --zellige-3: #d4a845;
+  --linen: #2f2b25;  --brass: #c9a55a;  --sky: #26343a;  --sky-dusk: #3a3030;  --sky-night: #151c26;  --tea: #b98444;  --cushion: #b5503f;
+    --hill-far: #3a4447;  --hill: #4d4535;  --olive: #7f8c56;  --ruin: #6b5d48;  --snow: #d8dcdc;
+    --house-1: #5a5142;  --house-2: #51493b;  --house-3: #483f33;  --tile: #4f9a78;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+}
+
+a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--terracotta); }
+
+img { max-width: 100%; height: auto; display: block; }
+
+[lang="ar"] { font-family: var(--arabic); }
+
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 16px; }
+.wrap-wide { max-width: 64rem; margin: 0 auto; padding: 0 16px; }
+
+/* ---------- header (inner rooms) ---------- */
+
+.site-head {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.9rem 0;
+}
+.site-head .wrap-wide {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem;
+  align-items: baseline; justify-content: space-between;
+}
+.site-name {
+  font-family: var(--display); font-weight: 500; font-size: 1.15rem;
+  color: var(--ink); text-decoration: none;
+}
+.site-name [lang="ar"] { font-family: var(--arabic); font-weight: 400; color: var(--ink-soft); margin-left: 0.35rem; font-size: 1.05em; }
+.top-nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.98rem; }
+.top-nav a { color: var(--ink-soft); text-decoration: none; }
+.top-nav a:hover { color: var(--green); }
+.top-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--green); }
+
+.crumb { margin: 2rem 0 0; font-size: 1.05rem; color: var(--ink-soft); }
+.crumb a { color: var(--ink-soft); text-decoration: none; font-family: var(--arabic); }
+.crumb a:hover { color: var(--green); }
+.crumb + h1 { margin-top: 0.4rem; }
+.name-ar { font-family: var(--arabic); font-size: 1.6rem; color: var(--ink-soft); margin: 0 0 0.6rem; line-height: 1.3; }
+
+/* ---------- typography ---------- */
+
+h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 2.5rem 0 0.25rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
+h3 { font-size: 1.15rem; margin: 1.6rem 0 0.3rem; }
+
+.room-name { font-family: var(--arabic); font-weight: 700; font-size: clamp(2.4rem, 6vw, 3.2rem); margin: 0.2rem 0 0; line-height: 1.4; }
+.room-holds { font-style: italic; color: var(--ink-soft); margin: 0 0 2rem; font-size: 1.05rem; }
+.furniture { font-family: var(--display); }
+.furniture span { color: var(--ink-soft); font-family: var(--serif); font-style: italic; font-size: 1rem; font-weight: 400; }
+
+.room-tag {
+  font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 2rem;
+  font-style: italic;
+}
+.room-tag [lang="ar"] { font-style: normal; margin-left: 0.4rem; }
+
+.lede { font-size: 1.25rem; color: var(--ink); }
+.muted { color: var(--ink-soft); }
+.small { font-size: 0.92rem; }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+figure { margin: 2rem 0; }
+figcaption { font-size: 0.9rem; color: var(--ink-soft); margin-top: 0.5rem; }
+
+blockquote {
+  margin: 1.5rem 0; padding-left: 1rem; border-left: 2px solid var(--saffron);
+  color: var(--ink-soft); font-style: italic;
+}
+
+/* ---------- lists of works ---------- */
+
+.works { list-style: none; padding: 0; margin: 0; }
+.works > li { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.works > li:last-child { border-bottom: 0; }
+.work-title { font-weight: 600; }
+.work-meta { color: var(--ink-soft); font-size: 0.95rem; }
+.work-links { font-size: 0.92rem; margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+
+.status {
+  display: inline-block; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.05rem 0.45rem; border: 1px solid currentColor; border-radius: 3px;
+  color: var(--terracotta); vertical-align: 0.15em; margin-left: 0.3rem;
+}
+.status.open { color: var(--green); }
+.status.idea { color: var(--saffron); }
+
+/* ---------- poetry ---------- */
+
+.poem { white-space: pre-line; font-size: 1.1rem; line-height: 1.75; margin: 1.5rem 0 3rem; }
+.another { margin: 2.5rem 0 1rem; font-style: italic; }
+.poem .refrain { font-style: italic; color: var(--terracotta); }
+
+/* ---------- footer ---------- */
+
+.site-foot {
+  border-top: 1px solid var(--rule); margin-top: 4rem; padding: 1.5rem 0 2.5rem;
+  font-size: 0.9rem; color: var(--ink-soft);
+}
+.site-foot .wrap-wide { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
+.site-foot a { color: var(--ink-soft); }
+.theme-toggle {
+  background: none; border: 1px solid var(--rule); color: var(--ink-soft);
+  font: inherit; font-size: 0.85rem; padding: 0.1rem 0.6rem; border-radius: 3px; cursor: pointer;
+}
+
+/* ---------- the riad (home page) ---------- */
+
+.home-intro { text-align: center; padding-top: 2.5rem; }
+.home-intro h1 { margin-top: 0; }
+.home-intro .lede { max-width: 34rem; margin: 0.5rem auto 0; }
+
+.riad { max-width: 38rem; margin: 2rem auto 0.5rem; padding: 0 16px; }
+.riad svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+.riad .wall { fill: none; stroke: var(--line); stroke-width: 4; }
+.riad .inner { fill: none; stroke: var(--line); stroke-width: 1.6; }
+.riad .door { stroke: var(--paper); stroke-width: 6; }
+.riad .furn { fill: none; stroke: var(--ink-soft); stroke-width: 1; opacity: 0.7; }
+.riad .water { fill: var(--water); opacity: 0.35; stroke: var(--ink-soft); stroke-width: 1; }
+.riad .bed { fill: var(--bed); fill-opacity: 0.25; stroke: var(--ink-soft); stroke-width: 1; }
+
+/* trees: one season shown at a time, driven by <html data-season> */
+.season { display: none; }
+[data-season="winter"] .s-winter, [data-season="spring"] .s-spring,
+[data-season="summer"] .s-summer, [data-season="autumn"] .s-autumn { display: inline; }
+.t-leaf, .t-leaf-2, .t-leaf-young, .t-leaf-autumn { stroke: var(--ink-soft); stroke-width: 0.8; fill-opacity: 0.85; }
+.t-leaf { fill: var(--leaf); } .t-leaf-2 { fill: var(--leaf-2); }
+.t-leaf-young { fill: var(--leaf-young); fill-opacity: 0.75; } .t-leaf-autumn { fill: var(--leaf-autumn); }
+.t-ink-soft { fill: none; stroke: var(--paper); stroke-width: 0.8; opacity: 0.45; stroke-linecap: round; }
+.t-ink { fill: none; stroke: var(--ink); stroke-width: 0.6; }
+.t-deep, .t-young-deep, .t-autumn-deep { stroke: var(--ink-soft); stroke-width: 0.8; }
+.t-deep { fill: var(--leaf-deep); } .t-young-deep { fill: var(--young-deep); } .t-autumn-deep { fill: var(--autumn-deep); }
+.t-light { fill: var(--leaf-light); stroke: none; } .t-young-light { fill: var(--young-light); stroke: none; } .t-autumn-light { fill: var(--autumn-light); stroke: none; }
+.t-mid { stroke: none !important; fill-opacity: 1 !important; }
+.t-shine { fill: #fffdf6; opacity: 0.7; stroke: none; } .t-shadow { fill: var(--ink); opacity: 0.14; stroke: none; }
+.t-branch { fill: none; stroke: var(--bark); stroke-linecap: round; }
+.t-trunk { fill: var(--bark); }
+.t-orange, .t-turning, .t-lemon, .t-lemon-pale, .t-green-fruit, .t-pomegranate, .t-pom-young, .t-pom-flower, .t-fig { stroke: var(--ink); stroke-width: 0.5; }
+.t-orange { fill: var(--orange); } .t-turning { fill: var(--turning); } .t-lemon { fill: var(--lemon); }
+.t-lemon-pale { fill: var(--lemon-pale); } .t-green-fruit { fill: var(--green-fruit); }
+.t-pomegranate { fill: var(--pomegranate); } .t-pom-young { fill: var(--pom-young); }
+.t-pom-flower { fill: var(--pom-flower); } .t-fig { fill: var(--fig); }
+.t-blossom { fill: var(--blossom); stroke: var(--ink-soft); stroke-width: 0.4; } .t-pollen { fill: var(--pollen); }
+.riad .axis { fill: none; stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 5 5; opacity: 0.6; }
+.riad .planter rect { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
+.riad .fountain .hit { fill: transparent; }
+
+.riad a .hit { fill: transparent; transition: fill 160ms ease; }
+.riad a:hover .hit, .riad a:focus-visible .hit { fill: var(--room-hover); }
+.riad a:focus { outline: none; }
+.riad a:focus-visible .hit { stroke: var(--green); stroke-width: 2; }
+.riad .label {
+  font-family: var(--display); font-size: 17px; fill: var(--ink);
+  text-anchor: middle; pointer-events: none;
+}
+.riad .sub {
+  font-family: var(--serif); font-size: 11.5px; fill: var(--ink-soft); font-style: italic;
+  text-anchor: middle; pointer-events: none;
+}
+.riad .label[lang="ar"] { font-family: var(--arabic); font-size: 22px; font-weight: 700; }
+.riad .sub-ar { font-family: var(--arabic); font-size: 13px; fill: var(--ink-soft); text-anchor: middle; }
+.riad a:hover .label, .riad a:focus-visible .label, .riad a:hover .sub, .riad a:focus-visible .sub { fill: var(--green); }
+.riad .fountain:hover .water { opacity: 0.7; }
+
+.riad.room-view { max-width: 46rem; margin-top: 0.5rem; }
+.riad .muted-label { fill: var(--ink-soft); opacity: 0.7; }
+/* ---------- room scenes ---------- */
+
+.scene { max-width: 48rem; margin: 0.5rem auto 0; padding: 0 16px; }
+.scene svg { width: 100%; height: auto; display: block; border: 1px solid var(--rule); border-radius: 6px; }
+:where(.scene) :where(rect, path, circle, ellipse) { stroke: var(--line); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.scene .thin { stroke-width: 0.7; }
+.scene .spout { stroke-width: 2.4; }
+.scene .s-paper { stroke: var(--paper); } .scene .s-soft { stroke: var(--ink-soft); opacity: 0.6; }
+.scene .s-z1 { stroke: var(--zellige-1); } .scene .s-z2 { stroke: var(--zellige-2); } .scene .s-z3 { stroke: var(--zellige-3); }
+.scene .win-frame { fill: none; stroke: var(--cedar); stroke-width: 6; }
+.scene .grille { fill: none; stroke: var(--line); stroke-width: 1.4; opacity: 0.8; }
+.scene .s-water { stroke: var(--water); stroke-width: 1.2; }
+.f-water { fill: var(--water) !important; } .f-floor-tile { fill: var(--terracotta) !important; fill-opacity: 0.35; }
+.scene .s-lemon { stroke: var(--lemon); stroke-width: 1.4; }
+.f-plaster { fill: var(--plaster) !important; } .f-cedar { fill: var(--cedar) !important; } .f-linen { fill: var(--linen) !important; }
+.f-brass { fill: var(--brass) !important; } .f-sky { fill: var(--sky) !important; } .f-sky.dusk { fill: var(--sky-dusk) !important; } .f-sky.night { fill: var(--sky-night) !important; }
+.scene .star { fill: #fbf3dc; stroke: none; }
+.scene .moon-dark { fill: #fbf3dc; fill-opacity: 0.08; stroke: none; }
+.scene .moon-lit { fill: #f3e8c8; stroke: none; } .f-paper { fill: var(--paper) !important; }
+.f-z1 { fill: var(--zellige-1) !important; } .f-z2 { fill: var(--zellige-2) !important; } .f-z3 { fill: var(--zellige-3) !important; }
+.f-terracotta { fill: var(--terracotta) !important; } .f-cushion { fill: var(--cushion) !important; } .f-tea { fill: var(--tea) !important; }
+.f-lemon { fill: var(--lemon) !important; } .f-leaf { fill: var(--leaf) !important; } .f-bark { fill: var(--bark) !important; }
+.f-pomegranate { fill: var(--pomegranate) !important; } .f-pom-flower { fill: var(--pom-flower) !important; }
+.f-hill-far { fill: var(--hill-far) !important; } .f-hill { fill: var(--hill) !important; } .f-olive { fill: var(--olive) !important; }
+.f-ruin { fill: var(--ruin) !important; } .f-snow { fill: var(--snow) !important; } .f-tile { fill: var(--tile) !important; }
+.f-house-1 { fill: var(--house-1) !important; } .f-house-2 { fill: var(--house-2) !important; } .f-house-3 { fill: var(--house-3) !important; }
+.scene .hairline { stroke-width: 0.35; stroke: var(--ink-soft); }
+.f-floor { fill: var(--bed) !important; fill-opacity: 0.45; }
+.f-glass { fill: var(--sky) !important; fill-opacity: 0.55; }
+.f-soft { fill: var(--ink-soft) !important; fill-opacity: 0.18; }
+.f-screen { fill: var(--line) !important; }
+.scene .hit { stroke: none; fill: transparent; transition: fill 160ms ease; }
+.scene a:hover .hit, .scene a:focus-visible .hit { fill: var(--room-hover); }
+.scene a:focus { outline: none; }
+.scene a:focus-visible .hit { stroke: var(--green); stroke-width: 2; }
+.scene text { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; text-anchor: middle; }
+.scene .label { font-family: var(--display); font-size: 18px; fill: var(--ink); }
+.scene .sub { font-family: var(--serif); font-size: 12.5px; font-style: italic; fill: var(--ink-soft); }
+.scene a:hover .label, .scene a:focus-visible .label { fill: var(--green); }
+.scene .muted-label { fill: var(--ink-soft); }
+.scene .sheet-title { font-family: var(--display); font-size: 6.5px; fill: var(--ink); stroke: none; }
+.scene .hanging { transition: transform 200ms ease; }
+.scene a:hover .hanging .f-linen, .scene a:focus-visible .hanging .f-linen { stroke: var(--green); stroke-width: 2; }
+.photo img { width: 100%; height: auto; display: block; }
+.photo figcaption h1 { margin: 1rem 0 0.25rem; color: var(--ink); }
+.byline { margin-top: 2rem; }
+.scene .jar-text { font-family: var(--serif); font-size: 5.6px; fill: var(--ink); stroke: none; }
+
+.room-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; justify-content: center; margin-top: 1.2rem; font-size: 0.98rem; }
+
+.riad-hint { text-align: center; font-size: 0.9rem; color: var(--ink-soft); margin: 0.4rem 0 0; }
+
+/* text directory under the plan: the same rooms, for readers and screen readers */
+.directory {
+  max-width: 38rem; margin: 2rem auto 0; padding: 0 16px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.4rem 1.2rem;
+  font-size: 0.98rem;
+}
+.directory a { text-decoration: none; color: var(--ink); }
+.directory a b { font-family: var(--arabic); font-weight: 700; font-size: 1.2rem; display: block; line-height: 1.3; }
+.directory a span { display: block; color: var(--ink-soft); font-size: 0.85rem; font-style: italic; }
+.directory a:hover { color: var(--green); }
+
+.now {
+  max-width: var(--measure); margin: 3rem auto 0; padding: 1.25rem 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.now h2 { margin-top: 0.5rem; font-size: 1.2rem; }
+.now ul { padding-left: 1.1rem; margin: 0.4rem 0; }
+
+/* ---------- studio grid ---------- */
+
+.contact-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.75rem; }
+.contact-sheet .empty {
+  aspect-ratio: 4 / 3; background: var(--paper-2); border: 1px dashed var(--rule);
+  display: grid; place-items: center; color: var(--ink-soft); font-size: 0.85rem; font-style: italic;
+}
+
+/* ---------- lounge ---------- */
+
+.post-date { color: var(--ink-soft); font-size: 0.95rem; margin: 0 0 2rem; }
+.feed-note { background: var(--paper-2); padding: 0.9rem 1.1rem; border-radius: 4px; font-size: 0.95rem; }
+
+@media (max-width: 520px) {
+  body { font-size: 1.05rem; }
+  .riad .sub { font-size: 13px; }
+  .riad .label[lang="ar"] { font-size: 25px; }
+}

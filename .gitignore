@@ -1,0 +1,11 @@
+# macOS and Python
+.DS_Store
+__pycache__/
+
+# private drop folder: originals stay out of history
+inbox/
+
+# private working notes: stay in this folder (iCloud-backed), never published
+CLAUDE.md
+content_inventory.md
+.git-old-private/
