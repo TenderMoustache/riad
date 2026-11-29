@@ -40,14 +40,15 @@ AI_CRAWLERS = ["GPTBot", "ClaudeBot", "anthropic-ai", "CCBot", "Google-Extended"
 BYLINE = (f'<p class="byline small muted">{AUTHOR} · <a rel="license" href="{LICENCE}">CC BY-NC 4.0</a>: '
           f'share and adapt it, not for profit, with my name on it.</p>')
 
-# Room views: slug, Arabic name (room names are Arabic only), what it holds (English only)
+# Room views: slug, Arabic name, English name, what it holds. Rooms are shown by name only (Arabic + English);
+# what they hold is left for visitors to find, and used only in the page description.
 ROOMS = {
-    "skifa":       ("السقيفة",    "about · CV"),
-    "mrah":        ("المراح",     "CV · now"),
-    "wast-ed-dar": ("وسط الدار",  "publications · letters"),
-    "matbakh":     ("المطبخ",     "projects · data & code"),
-    "bit-jlas":    ("بيت الجلاس", "talks · teaching · media"),
-    "stah":        ("السطح",      "poetry · photographs"),
+    "skifa":       ("السقيفة",    "the entrance",           "about · CV"),
+    "mrah":        ("المراح",     "the courtyard",          "CV"),
+    "wast-ed-dar": ("وسط الدار",  "the heart of the house", "publications · letters"),
+    "matbakh":     ("المطبخ",     "the kitchen",            "projects · data & code"),
+    "bit-jlas":    ("بيت الجلاس", "the sitting room",       "talks · teaching · media"),
+    "stah":        ("السطح",      "the roof",               "poetry · photographs"),
 }
 # rooms that hold a single thing open it directly, without a room view
 ROOM_VIEWS = ["skifa", "wast-ed-dar", "matbakh", "bit-jlas", "stah"]
@@ -116,10 +117,10 @@ def page(title, description, active, body, depth=0, lang="en"):
 
 def crumb(room, up):
     """Where you are in the house: الدار › room."""
-    name, _ = ROOMS[room]
+    name, en, _ = ROOMS[room]
     href = f"{up}rooms/{room}.html" if room in ROOM_VIEWS else f"{up}index.html"
-    return (f'<p class="crumb"><a href="{up}index.html"><bdi lang="ar">الدار</bdi></a> › '
-            f'<a href="{href}"><bdi lang="ar">{name}</bdi></a></p>')
+    return (f'<p class="crumb"><a href="{up}index.html"><bdi lang="ar">الدار</bdi> <span class="en">the house</span></a> › '
+            f'<a href="{href}"><bdi lang="ar">{name}</bdi> <span class="en">{en}</span></a></p>')
 
 
 def read_post(path):
@@ -247,13 +248,13 @@ def build():
 
     # room views
     for room in ROOM_VIEWS:
-        name, holds = ROOMS[room]
-        body = scenes.expand((SRC / "rooms" / f"{room}.html").read_text(encoding="utf-8"), f"{name}: {holds}")
+        name, en, holds = ROOMS[room]
+        body = scenes.expand((SRC / "rooms" / f"{room}.html").read_text(encoding="utf-8"), f"{name}, {en}")
         body = body.replace("{{ROOF_DATA}}", json.dumps(roof, ensure_ascii=False).replace("</", "<\\/"))
-        body = body.replace("{{HEAD}}", f'<p class="crumb"><a href="../index.html">← back to <bdi lang="ar">الدار</bdi></a></p>\n'
+        body = body.replace("{{HEAD}}", f'<p class="crumb"><a href="../index.html">← back to <bdi lang="ar">الدار</bdi> <span class="en">the house</span></a></p>\n'
                                         f'  <h1 class="room-name" lang="ar">{name}</h1>\n'
-                                        f'  <p class="room-holds">{holds}</p>')
-        (ROOT / "rooms" / f"{room}.html").write_text(page(holds, f"{holds}: a room in the riad.", None, body, depth=1),
+                                        f'  <p class="room-holds">{en}</p>')
+        (ROOT / "rooms" / f"{room}.html").write_text(page(en.capitalize(), f"{en.capitalize()}, a room in the riad: {holds}.", None, body, depth=1),
                                                      encoding="utf-8")
 
     # AI: rights reserved for text and data mining (EU DSM Art. 4, TDMRep), policy in words on about.html#ai

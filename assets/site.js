@@ -30,7 +30,7 @@
       var p = a.getAttribute("data-mail").split("|");
       var addr = p[0] + "@" + p[1];
       a.href = "mailto:" + addr;
-      if (!a.textContent.trim()) a.textContent = addr;
+      if (!a.textContent.trim() || a.textContent.indexOf("JavaScript") >= 0) a.textContent = addr;  // replace the no-JS placeholder
     });
   });
 })();
