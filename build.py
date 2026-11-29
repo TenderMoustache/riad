@@ -223,6 +223,8 @@ def build():
       {('<p class="small muted">' + html.escape(where) + '</p>') if where else ''}</figcaption>
   </figure>
   {BYLINE}
+  <p class="small muted">If you are in this photograph and would like it taken down,
+    <a data-mail="mohamed.berrada|gmail.com" href="../about.html#contact">write to me</a> and I will.</p>
   <p class="another"><a href="../rooms/stah.html">back up to the roof →</a></p>
 </main>"""
         (ROOT / "photos" / f"{ph['slug']}.html").write_text(
