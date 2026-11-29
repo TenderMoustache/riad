@@ -106,7 +106,7 @@ def page(title, description, active, body, depth=0, lang="en"):
 {body}
 <footer class="site-foot">
   <div class="wrap-wide">
-    <span>Mohamed Berrada · Casablanca &amp; Doha · <a data-mail="mohamed.berrada|gmail.com" href="{up}about.html#contact">email</a> · <a href="{up}feed.xml">RSS</a></span>
+    <span>Mohamed Berrada · Casablanca &amp; Doha · <a data-mail="contact|mohamedberrada.com" href="{up}about.html#contact">email</a> · <a href="{up}feed.xml">RSS</a></span>
     <span>Writing and photographs <a rel="license" href="{LICENCE}">CC BY-NC 4.0</a> unless noted. No trackers, no algorithms. <button class="theme-toggle" type="button">light / dark</button></span>
   </div>
 </footer>
@@ -225,7 +225,7 @@ def build():
   </figure>
   {BYLINE}
   <p class="small muted">If you are in this photograph and would like it taken down,
-    <a data-mail="mohamed.berrada|gmail.com" href="../about.html#contact">write to me</a> and I will.</p>
+    <a data-mail="contact|mohamedberrada.com" href="../about.html#contact">write to me</a> and I will.</p>
   <p class="another"><a href="../rooms/stah.html">back up to the roof →</a></p>
 </main>"""
         (ROOT / "photos" / f"{ph['slug']}.html").write_text(
