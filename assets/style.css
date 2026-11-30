@@ -347,3 +347,9 @@ blockquote {
   .riad .sub { font-size: 16px; }
   .riad .label[lang="ar"] { font-size: 25px; }
 }
+
+/* ---------- a book with its cover ---------- */
+.works li.book { display: flex; gap: 1.2rem; align-items: flex-start; }
+.book-cover { flex: none; line-height: 0; }
+.book-cover img { width: 120px; height: auto; border: 1px solid var(--rule); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+@media (max-width: 520px) { .works li.book { flex-direction: column; } .book-cover img { width: 140px; } }
