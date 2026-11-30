@@ -309,7 +309,7 @@ blockquote {
 
 .room-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; justify-content: center; margin-top: 1.2rem; font-size: 0.98rem; }
 
-.riad-hint { text-align: center; font-size: 0.9rem; color: var(--ink-soft); margin: 0.4rem 0 0; }
+.riad-hint { text-align: center; font-size: 0.9rem; color: var(--ink-soft); margin: 1.4rem 16px 0.2rem; }
 
 /* text directory under the plan: the same rooms, for readers and screen readers */
 .directory {
