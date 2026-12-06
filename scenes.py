@@ -186,7 +186,7 @@ def matbakh():
     return (backdrop() + window + shelf + counter
             + link("../projects.html#counter", "data & code", "on the counter", (28, 186, 182, 204), jars, 118, 362)
             + link("../projects.html#stove", "current work", "on the stove", (222, 110, 106, 280), stove, 272, 362)
-            + link("../projects.html#fridge", "ideas on ice", "in the fridge", (410, 100, 140, 290), fridge, 480, 362))
+            + f'<g>{fridge}</g>')
 
 
 def bit_jlas():

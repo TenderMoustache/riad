@@ -59,7 +59,7 @@ PAGES = [
     ("about",        "About",        "About",        "Who I am and how to reach me.", "skifa"),
     ("cv",           "CV",           "CV",           "Curriculum vitae.", "mrah"),
     ("publications", "Publications", "Publications", "Papers, books and working papers.", "wast-ed-dar"),
-    ("projects",     "Projects",     "Projects",     "Current work, data and code, and ideas on ice.", "matbakh"),
+    ("projects",     "Projects",     "Projects",     "Current work, labs and code.", "matbakh"),
     ("talks",        "Talks",        "Talks & media", "Talks and media.", "bit-jlas"),
     ("teaching",     "Teaching",     "Teaching",     "Teaching and coaching.", "bit-jlas"),
     ("letters",      None,           "Letters",      "Letters, roughly monthly.", "wast-ed-dar"),
