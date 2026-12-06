@@ -168,6 +168,46 @@ def nice_date(iso):
     return datetime.strptime(iso, "%Y-%m-%d").strftime("%-d %B %Y")
 
 
+LAB_CHROME = """.lab-top, .lab-foot { max-width: 1320px; margin: 0 auto; color: var(--ink-2, var(--muted)); font-family: "Newsreader", Georgia, serif; }
+.lab-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px;
+  border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 18px; font-size: 15px; }
+.lab-top a { color: inherit; text-decoration: none; }
+.lab-top a:hover { text-decoration: underline; }
+.lab-top .ar { font-family: "Amiri", serif; font-size: 1.1em; }
+.lab-top .en { font-style: italic; }
+.lab-top .who { font-family: "Fraunces", Georgia, serif; color: var(--ink); }
+.lab-foot { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 8px; font-size: 14px; display: grid; gap: 6px; }
+.lab-foot p { margin: 0; }
+.lab-foot button { font: inherit; font-size: 13px; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 4px; padding: 2px 8px; cursor: pointer; }"""
+
+
+def build_labs():
+    """src/labs/*.html are whole interactive pages; the build adds the house's frame around them."""
+    out = ROOT / "labs"
+    out.mkdir(exist_ok=True)
+    for old in out.glob("*.html"):
+        old.unlink()
+    labs = sorted((SRC / "labs").glob("*.html"))
+    for path in labs:
+        text = re.sub(r"<!--.*?-->\n?", "", path.read_text(encoding="utf-8"), flags=re.S)
+        text = (text
+            .replace("{{LABHEAD}}", f'<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+                                     f'<link rel="stylesheet" href="{FONTS}">\n<script src="../assets/site.js"></script>')
+            .replace("{{LABCHROME}}", LAB_CHROME)
+            .replace("{{LABTOP}}", '<header class="lab-top"><nav aria-label="Where you are"><a href="../index.html"><span class="ar" lang="ar">الدار</span> '
+                                    '<span class="en">the house</span></a> › <a href="../rooms/matbakh.html"><span class="ar" lang="ar">المطبخ</span> '
+                                    '<span class="en">the kitchen</span></a> › <a href="../projects.html#labs">labs</a></nav>'
+                                    f'<a class="who" href="../index.html">{AUTHOR} <span class="ar" lang="ar">{AUTHOR_AR}</span></a></header>')
+            .replace("{{LABFOOT}}", f'<footer class="lab-foot"><p>{AUTHOR} · <a rel="license" href="{LICENCE}">CC BY-NC 4.0</a>: '
+                                    'share and adapt it, not for profit, with my name on it.</p>'
+                                    '<p>Built with the help of Claude (Anthropic). Questions, or found a bug? '
+                                    '<a data-mail="contact|mohamedberrada.com" href="../about.html#contact">Write to me</a>.</p>'
+                                    '<p><a href="../projects.html#labs">← back to the labs</a> · <button class="theme-toggle" type="button">light / dark</button></p></footer>'))
+        assert "{{" not in text, path
+        (out / path.name).write_text(text, encoding="utf-8")
+    return labs
+
+
 def build():
     for d in ("letters", "rooms", "poems"):
         (ROOT / d).mkdir(exist_ok=True)
@@ -283,7 +323,8 @@ def build():
 </channel>
 </rss>
 """, encoding="utf-8")
-    print(f"built home, {len(PAGES)} pages, {len(ROOM_VIEWS)} rooms, {len(posts)} letters, {len(poems)} poems, {len(photos)} photos")
+    labs = build_labs()
+    print(f"built home, {len(labs)} labs, {len(PAGES)} pages, {len(ROOM_VIEWS)} rooms, {len(posts)} letters, {len(poems)} poems, {len(photos)} photos")
 
 
 if __name__ == "__main__":

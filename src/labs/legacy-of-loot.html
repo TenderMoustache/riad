@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legacy of Loot: a lab · Mohamed Berrada</title>
+<meta name="description" content="Run the model behind Legacy of Loot: how long a wealth gap created by extraction lasts, and what institutions, reform or reparations do to it.">
+<meta name="author" content="Mohamed Berrada">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="https://mohamedberrada.com/about.html#ai">
+{{LABHEAD}}
+<style>
+/* Layout: ledger-style control column on the left, stacked instruments (readouts, ratio, integration, fixed points) on the right; one column on phones. */
+:root {
+  --bg: #f6f1e7;
+  --panel: #fbf8f1;
+  --ink: #26221d;
+  --muted: #5c544a;
+  --rule: #d8ccb8;
+  --grid: #e9e1d2;
+  --model: #4f4a9e;
+  --model-soft: rgba(79, 74, 158, 0.14);
+  --data: #8f2f3c;
+  --ghost: #9aa0ad;
+  --iota: #a8741a;
+  --good: #2f7a55;
+  --warn: #b0561f;
+  --focus: #1f5c4a;
+  --f-display: "Fraunces", "Newsreader", Georgia, serif;
+  --f-body: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1915; --panel: #24211c; --ink: #ece4d6; --muted: #a89d8c; --rule: #3d372f; --grid: #2e2a24;
+    --model: #a9a4f5; --model-soft: rgba(169, 164, 245, 0.16); --data: #e98a95; --ghost: #6b7282; --iota: #e0b058;
+    --good: #6cc59a; --warn: #f0a070; --focus: #a9a4f5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1915; --panel: #24211c; --ink: #ece4d6; --muted: #a89d8c; --rule: #3d372f; --grid: #2e2a24;
+  --model: #a9a4f5; --model-soft: rgba(169, 164, 245, 0.16); --data: #e98a95; --ghost: #6b7282; --iota: #e0b058;
+  --good: #6cc59a; --warn: #f0a070; --focus: #a9a4f5; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+a { color: var(--model); }
+{{LABCHROME}}
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 28px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); max-width: 70ch; margin: 4px 0 0; }
+.layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+aside.controls { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 14px 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 900px) { aside.controls { position: static; max-height: none; } }
+fieldset { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: 12px 0 6px; display: grid; gap: 9px; }
+fieldset:first-of-type { border-top: 0; }
+legend { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 2px; float: left; width: 100%; }
+legend + * { clear: both; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; }
+.row label { font-size: 13px; }
+.row label .sym { font-family: var(--f-display); font-style: italic; font-size: 15px; margin-right: 4px; }
+.row output, .val { font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--model); margin: 0; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+input[type=number], select { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 6px; width: 100%; min-width: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font-family: var(--f-body); font-size: 12.5px; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 9px; cursor: pointer; }
+button:hover { border-color: var(--model); }
+button.on { background: var(--model); color: var(--panel); border-color: var(--model); }
+table.reg { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.reg th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11.5px; padding: 2px 4px 4px 0; }
+table.reg td { padding: 2px 4px 2px 0; }
+table.reg td:last-child { width: 28px; }
+.x { padding: 3px 7px; line-height: 1; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.check input { accent-color: var(--model); margin: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.policy { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 5px; }
+.policy[data-off="true"] .pair { opacity: 0.45; }
+main { display: grid; gap: 16px; min-width: 0; }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+.ro { padding: 12px 14px; border-left: 1px solid var(--rule); min-width: 0; }
+.ro:first-child { border-left: 0; }
+.ro .k { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.ro .v { font-family: var(--f-mono); font-size: 24px; font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 1.15; }
+.ro .n { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.ro .v small { font-size: 13px; color: var(--muted); }
+@media (max-width: 560px) { .ro { border-left: 0; border-top: 1px solid var(--rule); } .ro:first-child { border-top: 0; } }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor; vertical-align: 2px; margin-left: 4px; }
+.pill.trap { color: var(--warn); }
+.pill.ok { color: var(--good); }
+section.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 14px 10px; min-width: 0; }
+.card h2 { font-family: var(--f-display); font-weight: 500; font-size: 19px; margin: 0; }
+.card .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 0; border-top: 2.5px solid; display: inline-block; }
+.sw.dash { border-top-style: dashed; }
+.sw.dot { width: 8px; height: 8px; border: 0; border-radius: 50%; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-family: var(--f-mono); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font-family: var(--f-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+.viewbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 12.5px; }
+.viewbar label { display: inline-flex; align-items: center; gap: 6px; }
+.viewbar input[type=number] { width: 74px; }
+.split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.eqs { font-family: var(--f-display); font-size: 16px; line-height: 1.9; overflow-x: auto; }
+.eqs i { font-style: italic; }
+.eqs .c { font-family: var(--f-body); font-size: 12.5px; color: var(--muted); line-height: 1.4; display: block; margin: -2px 0 6px; }
+.note { font-size: 12.5px; color: var(--muted); max-width: 75ch; }
+.copybox { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+textarea#paramsOut { width: 100%; font-family: var(--f-mono); font-size: 11.5px; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 6px; resize: vertical; min-height: 64px; }
+.dim { opacity: 0.4; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  {{LABTOP}}
+  <header class="top">
+    <div>
+      <h1>Legacy of Loot</h1>
+      <p class="sub"><i>A lab for the working paper <a href="../publications.html#loot">Legacy of Loot: The Very Long Tail of Extracted Wealth</a></i></p>
+      <p class="sub lede">What happens to a wealth gap once the taking stops? Two groups, Citizens and Subjects, keep part of their wealth each year
+        and pool the rest. Citizens draw a full share from the pool; Subjects draw only a fraction ι of a share, set by law (de jure) and by
+        practice (de facto). At the start, an extraction λ takes most of the Subjects' wealth. Calibrated on United States history from 1776,
+        through abolition, Reconstruction, Jim Crow and civil rights, the model tracks the white/Black wealth ratio against published estimates.
+        Try the scenarios, then switch on the feedback θ, in which more equal groups come to treat each other more equally, and see whether
+        reform or reparations get out of the trap.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="controls" aria-label="Model parameters">
+      <fieldset>
+        <legend>Scenario</legend>
+        <div class="presets" id="presets">
+          <button type="button" data-preset="us">US calibration</button>
+          <button type="button" data-preset="trap">Endogenous trap</button>
+          <button type="button" data-preset="escape">Trap + reparations</button>
+          <button type="button" data-preset="reform">Trap + reform only</button>
+          <button type="button" data-preset="fit">Best fit, fixed ι</button>
+          <button type="button" data-preset="recon">Fit with Reconstruction</button>
+          <button type="button" data-preset="recon2">Reconstruction + write-off</button>
+          <button type="button" data-preset="anch">Best fit to published values</button>
+          <button type="button" data-preset="phi">+ returns rise with wealth</button>
+          <button type="button" data-preset="dj">De jure coded, de facto fitted</button>
+        </div>
+        <p class="hint" id="presetNote"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Society</legend>
+        <div class="row"><label for="beta"><span class="sym">β</span>wealth retention</label><output id="beta_o"></output><input type="range" id="beta" min="0.80" max="0.999" step="0.001"></div>
+        <div class="row"><label for="rho"><span class="sym">ρ</span>Citizens' population share</label><output id="rho_o"></output><input type="range" id="rho" min="0.05" max="0.95" step="0.01"></div>
+        <div class="row"><label for="r"><span class="sym">r</span>return on retained wealth</label><output id="r_o"></output><input type="range" id="r" min="0" max="0.10" step="0.001"></div>
+        <div class="row"><label for="g"><span class="sym">g</span>growth of pooled wealth</label><output id="g_o"></output><input type="range" id="g" min="0" max="0.10" step="0.001"></div>
+        <div class="row"><label for="phi"><span class="sym">φ</span>returns rise with wealth</label><output id="phi_o"></output><input type="range" id="phi" min="0" max="0.01" step="0.0005"></div>
+        <p class="hint">From 1865, each group earns r + φ·ln(its wealth / average wealth). Returns depend on wealth, not on group membership. φ = 0 is the paper's model.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Extraction</legend>
+        <div class="row"><label for="lam"><span class="sym">λ</span>share of Subjects' wealth taken</label><output id="lam_o"></output><input type="range" id="lam" min="0" max="0.99" step="0.01"></div>
+        <div class="pair">
+          <label for="extYear">Inherited loot applied in<input type="number" id="extYear" step="1"></label>
+          <label for="start">Simulation start<input type="number" id="start" step="1"></label>
+        </div>
+        <div class="policy" id="woBox">
+          <label class="check"><input type="checkbox" id="woOn"> Write off slave property at emancipation</label>
+          <div class="pair">
+            <label for="woYear">Year<input type="number" id="woYear" step="1"></label>
+            <label for="woShare">Share of Citizens' wealth<input type="number" id="woShare" min="0" max="0.9" step="0.01"></label>
+          </div>
+          <p class="hint">Derenoncourt et al. count enslaved people at market value in 1860 white wealth (about 15% of total wealth; removing it takes the gap from 56 to 47). Subjects gain nothing from the write-off.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Integration regimes: de jure × de facto</legend>
+        <table class="reg" aria-label="Institutional regimes">
+          <thead><tr><th scope="col">From year</th><th scope="col">De jure</th><th scope="col">De facto</th><th scope="col">ι</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+          <tbody id="regBody"></tbody>
+        </table>
+        <button type="button" id="addReg">Add regime</button>
+        <p class="hint">Effective integration ι = de jure × de facto. De jure is formal legal access to wealth-building (property, contract, credit, public goods, the vote), coded from legal history; de facto is how much of it is realized, the part the data estimate. ι = 1 means Subjects draw a full share of the common pool, 0 means nothing. Under a fixed ι the long-run ratio is 1/ι, so ι = 0 gives a gap that grows without limit. Scenarios that set ι directly put de jure at 1.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Endogenous integration</legend>
+        <p class="hint">ι<sub>t</sub> = de jure × [(1 − θ)·de facto + θ·h(x̄<sub>t</sub>)], where x̄ is Subjects' smoothed relative wealth S/C. The feedback acts on the de facto part; de jure stays the ceiling. θ = 0 is the paper's model.</p>
+        <div class="row"><label for="theta"><span class="sym">θ</span>weight of the feedback</label><output id="theta_o"></output><input type="range" id="theta" min="0" max="0.95" step="0.01"></div>
+        <p class="hint" id="thetaOff">With θ = 0 the settings below have no effect.</p>
+        <div class="pair" id="thetaPair">
+          <label for="curve">Response h(x)<select id="curve"><option value="logistic">Logistic</option><option value="linear">Linear</option></select></label>
+          <label for="thetaStart">Feedback starts<input type="number" id="thetaStart" step="1"></label>
+        </div>
+        <div class="row" id="kRow"><label for="k"><span class="sym">k</span>steepness</label><output id="k_o"></output><input type="range" id="k" min="1" max="30" step="0.5"></div>
+        <div class="row" id="x0Row"><label for="x0"><span class="sym">x₀</span>midpoint (wealth parity where treatment turns)</label><output id="x0_o"></output><input type="range" id="x0" min="0.05" max="0.95" step="0.01"></div>
+        <div class="row" id="memRow"><label for="memory">Memory of past equality (years)</label><output id="memory_o"></output><input type="range" id="memory" min="1" max="100" step="1"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Policy experiments</legend>
+        <div class="policy" id="reformBox">
+          <label class="check"><input type="checkbox" id="reformOn"> Institutional reform</label>
+          <div class="pair">
+            <label for="reformYear">Year<input type="number" id="reformYear" step="1"></label>
+            <label for="reformIota">New ι<sub>inst</sub><input type="number" id="reformIota" min="0" max="1" step="0.05"></label>
+          </div>
+        </div>
+        <div class="policy" id="transferBox">
+          <label class="check"><input type="checkbox" id="transferOn"> Reparations transfer</label>
+          <div class="pair">
+            <label for="transferYear">Year<input type="number" id="transferYear" step="1"></label>
+            <label for="transferKappa">Share of gap closed<input type="number" id="transferKappa" min="0" max="1" step="0.05"></label>
+          </div>
+          <p class="hint">A one-off transfer from Citizens to Subjects that leaves total wealth unchanged.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Export</legend>
+        <div class="copybox"><button type="button" id="copyBtn">Copy parameters as JSON</button><span class="hint" id="copyMsg"></span></div>
+        <textarea id="paramsOut" readonly aria-label="Current parameters" rows="3"></textarea>
+      </fieldset>
+    </aside>
+
+    <main>
+      <div class="readouts" id="readouts" aria-live="polite">
+        <div class="ro"><div class="k">C/S ratio in <span id="ryLabel">2025</span></div><div class="v" id="roRatio">–</div><div class="n" id="roRatioN"></div></div>
+        <div class="ro"><div class="k">Gap from extraction</div><div class="v" id="roExt">–</div><div class="n" id="roExtN"></div></div>
+        <div class="ro"><div class="k">Long-run ratio</div><div class="v" id="roSS">–</div><div class="n" id="roSSN"></div></div>
+        <div class="ro"><div class="k">How long is the long run</div><div class="v" id="roLong">–</div><div class="n" id="roLongN"></div></div>
+      </div>
+
+      <section class="card">
+        <div class="head">
+          <div><h2>Citizens/Subjects wealth ratio</h2><p class="hint" id="fitScore"></p></div>
+          <div class="legend" id="legend1">
+            <span><i class="sw" style="border-color:var(--model)"></i>Model</span>
+            <span id="lg-base"><i class="sw dash" style="border-color:var(--ghost)"></i>No policy</span>
+            <span id="lg-l0"><i class="sw dash" style="border-color:var(--model)"></i>Same institutions, λ = 0</span>
+            <span id="lg-data"><i class="sw dot" style="background:var(--data)"></i>Derenoncourt et al., digitized</span>
+            <span id="lg-anch"><i class="sw dot" style="background:var(--data);border-radius:1px;transform:rotate(45deg)"></i>Derenoncourt et al., stated in text</span>
+            <span id="lg-scf"><i class="sw dot" style="background:var(--good);border-radius:1px"></i>SCF mean ratio</span>
+          </div>
+        </div>
+        <div class="viewbar">
+          <label><input type="checkbox" id="logScale"> Log scale</label>
+          <label><input type="checkbox" id="showL0"> Show λ = 0</label>
+          <label><input type="checkbox" id="showData"> Show data</label>
+          <label for="viewFrom">From <input type="number" id="viewFrom" step="1"></label>
+          <label for="viewTo">to <input type="number" id="viewTo" step="1"></label>
+          <label for="readYear">Reading year <input type="number" id="readYear" step="1"></label>
+        </div>
+        <div class="chart" id="chart1"></div>
+      </section>
+
+      <div class="split">
+        <section class="card">
+          <div class="head">
+            <h2>Integration over time</h2>
+            <div class="legend">
+              <span><i class="sw" style="border-color:var(--iota)"></i>Effective ι</span>
+              <span><i class="sw dash" style="border-color:var(--muted)"></i>De jure</span>
+              <span><i class="sw dash" style="border-color:var(--ghost)"></i>De jure × de facto</span>
+              <span><i class="sw dash" style="border-color:var(--model)"></i>S/C</span>
+            </div>
+          </div>
+          <div class="chart" id="chart2"></div>
+        </section>
+        <section class="card">
+          <div class="head">
+            <h2>Where it can settle</h2>
+            <div class="legend">
+              <span><i class="sw" style="border-color:var(--iota)"></i>j·[(1−θ)d + θh(x)]</span>
+              <span><i class="sw dash" style="border-color:var(--ghost)"></i>45°</span>
+            </div>
+          </div>
+          <div class="chart" id="chart3"></div>
+          <p class="note" id="fpNote"></p>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="head"><h2>Equations</h2></div>
+        <div class="eqs">
+          <div>pool<sub>t</sub> = (1 − <i>β</i>)(1 + <i>g</i>)[<i>ρC</i><sub>t</sub> + (1 − <i>ρ</i>)<i>S</i><sub>t</sub>]</div>
+          <span class="c">The non-retained share of everyone's wealth forms a common pool.</span>
+          <div>share<sub>t</sub> = pool<sub>t</sub> / [<i>ρ</i> + <i>ι</i><sub>t</sub>(1 − <i>ρ</i>)]</div>
+          <span class="c">Citizens draw one share each; Subjects draw ι of a share.</span>
+          <div><i>C</i><sub>t+1</sub> = <i>β</i>(1 + <i>r</i>)<i>C</i><sub>t</sub> + share<sub>t</sub> &nbsp;&nbsp; <i>S</i><sub>t+1</sub> = <i>β</i>(1 + <i>r</i>)<i>S</i><sub>t</sub> + <i>ι</i><sub>t</sub>·share<sub>t</sub></div>
+          <span class="c">Group means of the agent-based model. Shocks have mean zero and drop out.</span>
+          <div>Optional: &nbsp; <i>r</i><sub>C</sub> = <i>r</i> + <i>φ</i> ln(<i>C</i>/<i>W</i>), &nbsp; <i>r</i><sub>S</sub> = <i>r</i> + <i>φ</i> ln(<i>S</i>/<i>W</i>), &nbsp; <i>W</i> = <i>ρC</i> + (1 − <i>ρ</i>)<i>S</i></div>
+          <span class="c">Returns that rise with wealth (Fagereng et al. 2020). Applied to group means here; with individual agents each person's return depends on their own wealth.</span>
+          <div>At <i>t</i> = <i>e</i>: &nbsp; <i>S</i> ← (1 − <i>λ</i>)<i>S</i>, &nbsp; <i>C</i> ← <i>C</i> + <i>λS</i>(1 − <i>ρ</i>)/<i>ρ</i></div>
+          <span class="c">The start is 1776: the new republic inherits the colonial distribution (extraction λ, shared equally among Citizens) and chooses its institutions from there.</span>
+          <div>Optional, at emancipation: &nbsp; <i>C</i> ← (1 − <i>δ</i>)<i>C</i>, &nbsp; <i>S</i> unchanged</div>
+          <span class="c">Write-off of slave property as Derenoncourt et al. measure it (δ ≈ 0.16). It moves the transition only; the destination is still set by ι.</span>
+          <div><i>ι</i><sub>t</sub> = <i>j</i><sub>t</sub>·[(1 − <i>θ</i>)<i>d</i><sub>t</sub> + <i>θ</i>·<i>h</i>(<i>x̄</i><sub>t</sub>)], &nbsp; <i>j</i> de jure, <i>d</i> de facto, &nbsp; <i>x̄</i><sub>t+1</sub> = <i>x̄</i><sub>t</sub> + (<i>S</i>/<i>C</i> − <i>x̄</i><sub>t</sub>)/<i>m</i></div>
+          <span class="c">Endogenous extension: "equal people treat each other equally." Logistic h is rescaled so h(0) = 0 and h(1) = 1.</span>
+          <div>Steady state: <i>S</i>/<i>C</i> = <i>ι</i>, so equilibria solve <i>ι</i> = (1 − <i>θ</i>)<i>ι</i><sub>inst</sub> + <i>θh</i>(<i>ι</i>)</div>
+          <span class="c">λ, β and ρ drop out of the destination. They set the starting point and the speed.</span>
+        </div>
+        <p class="note">Diamonds are values stated in the text of Derenoncourt et al. (NBER w30101); 1950s is plotted at 1955. Squares are white/Black mean net worth ratios from the Survey of Consumer Finances (families, not per capita; 2007 and 2010 from bulletin text). The two series measure different things, so fits use Derenoncourt et al. only and the SCF is scored on shape, with the level difference removed. Circles are approximate readings digitized from the Derenoncourt et al. figure reproduced in the paper (white/Black wealth ratio, 1860–2019), not the underlying series. The defaults reproduce the paper's calibration: a ratio of 52.5 in 1864 and 3.39 in 2025.</p>
+      </section>
+    </main>
+  </div>
+  {{LABFOOT}}
+</div>
+
+<script>
+// ---------- Engine (mirrors endogenous_iota.py) ----------
+function hFun(x, p) {
+  if (p.curve === 'linear') return x;
+  const L = z => 1 / (1 + Math.exp(-p.k * (z - p.x0)));
+  return (L(x) - L(0)) / (L(1) - L(0));
+}
+const DJ = r => (r.dj !== undefined ? r.dj : 1), DF = r => (r.df !== undefined ? r.df : r.iota);
+function regAt(year, regimes) {
+  let v = regimes.length ? regimes[0] : { dj: 1, df: 1 };
+  for (const r of regimes) if (year >= r.year) v = r;
+  return v;
+}
+function instAt(year, regimes) { const r = regAt(year, regimes); return DJ(r) * DF(r); }
+function simulate(p, o) {
+  o = o || {};
+  const lam = o.lam !== undefined ? o.lam : p.lam;
+  const usePolicy = o.policy !== undefined ? o.policy : true;
+  let regimes = p.regimes.slice();
+  const transfers = {};
+  if (usePolicy) {
+    if (p.reformOn) regimes.push({ year: p.reformYear, dj: 1, df: p.reformIota });
+    if (p.transferOn) transfers[p.transferYear] = p.transferKappa;
+  }
+  regimes.sort((a, b) => a.year - b.year);
+  const end = o.end !== undefined ? o.end : p.end;
+  const { beta, rho, r, g, theta } = p;
+  let C = 100, S = 100, xbar = 1;
+  const years = [], ratio = [], iota = [], inst = [], sc = [], rgap = [], djs = [];
+  for (let year = p.start; year <= end; year++) {
+    if (year === p.extYear) {
+      const ext = lam * S * (1 - rho);
+      S *= (1 - lam); C += ext / rho;
+    }
+    if (p.woOn && year === p.woYear) C *= (1 - p.woShare);
+    if (transfers[year] !== undefined) {
+      const dS = transfers[year] * (C - S) * rho;
+      S += dS; C -= dS * (1 - rho) / rho;
+    }
+    const rg = regAt(year, regimes), dj = DJ(rg), ins = dj * DF(rg);
+    let io;
+    if (year < p.thetaStart || theta === 0) io = ins;
+    else io = dj * ((1 - theta) * DF(rg) + theta * hFun(Math.min(1, Math.max(0, xbar)), p));
+    const W = rho * C + (1 - rho) * S;
+    const pool = (1 - beta) * (1 + g) * W;
+    const share = pool / (rho + io * (1 - rho));
+    const phi = year >= (p.phiStart || 1865) ? (p.phi || 0) : 0;
+    const rC = Math.max(-0.9, r + phi * Math.log(Math.max(C, 1e-12) / W));
+    const rS = Math.max(-0.9, r + phi * Math.log(Math.max(S, 1e-12) / W));
+    C = beta * (1 + rC) * C + share;
+    S = beta * (1 + rS) * S + io * share;
+    xbar += (S / C - xbar) / p.memory;
+    years.push(year); ratio.push(C / Math.max(S, 1e-12)); iota.push(io); inst.push(ins); sc.push(S / C); rgap.push(rC - rS); djs.push(dj);
+  }
+  return { years, ratio, iota, inst, sc, rgap, djs, finalInst: instAt(end, regimes), finalDj: DJ(regAt(end, regimes)), regimes };
+}
+function fixedPoints(iota0, p) {
+  const n = 4001, pts = [];
+  let prev = null;
+  for (let i = 0; i < n; i++) {
+    const x = i / (n - 1);
+    const f = (1 - p.theta) * iota0 + (p._dj !== undefined ? p._dj : 1) * p.theta * hFun(x, p) - x;
+    if (prev !== null && Math.sign(prev.f) !== Math.sign(f) && f !== prev.f) pts.push({ x: prev.x - prev.f * (x - prev.x) / (f - prev.f), stable: (f - prev.f) < 0 });
+    prev = { x, f };
+  }
+  if (!pts.length && Math.abs(prev.f) < 1e-9) pts.push({ x: 1, stable: true });
+  return pts;
+}
+
+// ---------- Data: approximate digitized readings ----------
+const ANCH = [[1870,23],[1920,10],[1930,9.2],[1936,8.9],[1955,7],[2019,6]];
+const SCF = [[2007,5.17],[2010,6.68],[2013,7.13],[2016,6.76],[2019,6.90],[2022,6.46],[2025,6.99]];
+const DATA = [[1860,56.2],[1870,22.9],[1880,18.8],[1890,14.7],[1900,11.2],[1904,10.6],[1912,11.0],[1922,10.3],[1926,10.6],[1930,9.3],[1936,9.0],[1950,7.2],[1953,7.6],[1956,6.8],[1959,8.2],[1962,7.7],[1966,6.8],[1971,6.0],[1977,6.0],[1983,5.4],[1989,5.1],[1995,5.1],[1998,5.6],[2001,5.1],[2007,4.8],[2010,5.5],[2013,5.8],[2016,5.9],[2019,5.7]];
+
+// ---------- Presets ----------
+const US = { beta: 0.985, rho: 0.82, lam: 0.98, r: 0.05, g: 0.03, extYear: 1776, start: 1776, end: 2200,
+  regimes: [{ year: 1776, iota: 0.02 }, { year: 1865, iota: 0.2 }, { year: 1968, iota: 0.4 }],
+  theta: 0, curve: 'logistic', k: 12, x0: 0.5, memory: 25, thetaStart: 1865,
+  reformOn: false, reformYear: 2030, reformIota: 0.9, transferOn: false, transferYear: 2030, transferKappa: 0.8,
+  woOn: false, woYear: 1865, woShare: 0.16, phi: 0,
+  logScale: true, showL0: true, showData: true, viewFrom: 1776, viewTo: 2200, readYear: 2025 };
+const PRESETS = {
+  us: { p: {}, note: 'The paper\'s calibration: one-off extraction in 1776, ι rising at abolition (1865) and civil rights (1968). Exogenous ι.' },
+  trap: { p: { theta: 0.7, viewTo: 2300 }, note: 'Logistic feedback, θ = 0.7, k = 12, x₀ = 0.5. Two stable equilibria; history lands in the low one.' },
+  escape: { p: { theta: 0.7, transferOn: true, transferKappa: 0.8, viewTo: 2300 }, note: 'Trap plus a 2030 transfer closing 80% of the gap. The escape threshold sits near 78%; try 0.75.' },
+  reform: { p: { theta: 0.7, reformOn: true, reformIota: 0.9, viewTo: 2300 }, note: 'Trap plus ι_inst = 0.9 from 2030, no transfer. It escapes, slowly.' },
+  fit: { p: { regimes: [{ year: 1776, iota: 0.02 }, { year: 1865, iota: 0.178 }, { year: 1968, iota: 0.245 }] }, note: 'Least-squares fit of ι₁₈₆₅ and ι₁₉₆₈ to the Derenoncourt points, 1870–2019 (log errors), with the paper\'s β, ρ, λ, r, g. θ = 0.' },
+  recon2: { p: { woOn: true, regimes: [{ year: 1776, iota: 0.02 }, { year: 1865, iota: 0.194 }, { year: 1877, iota: 0.171 }, { year: 1968, iota: 0.251 }] }, note: 'Reconstruction fit refitted with the 1865 write-off of 16% of Citizens\' wealth (56 to 47). Fitted ι: 0.194, 0.171, 0.251.' },
+  dj: { p: { woOn: true, regimes: [{ year: 1776, dj: 0.05, df: 0.4 }, { year: 1865, dj: 0.5, df: 0.37 }, { year: 1868, dj: 0.9, df: 0.37 }, { year: 1877, dj: 0.9, df: 0.277 }, { year: 1883, dj: 0.8, df: 0.277 }, { year: 1890, dj: 0.5, df: 0.277 }, { year: 1964, dj: 0.9, df: 0.277 }, { year: 1968, dj: 1, df: 0.198 }] }, note: 'De jure coded from legal history (13th Amendment 1865, 14th 1868, Civil Rights Cases 1883, Jim Crow statutes from 1890, Civil Rights Act 1964, VRA and Fair Housing by 1968). De facto fitted by era to the published values: 0.37 Reconstruction, 0.28 Redemption and Jim Crow, 0.20 after civil rights.' },
+  phi: { p: { woOn: true, phi: 0.0025, regimes: [{ year: 1776, iota: 0.02 }, { year: 1865, iota: 0.286 }, { year: 1877, iota: 0.194 }, { year: 1968, iota: 0.246 }] }, note: 'Returns rise with wealth from 1865 (φ = 0.0025), ι refitted to the published values: 0.286, 0.194, 0.246. About the same fit as φ = 0 with higher integration: part of the gap now runs through returns.' },
+  anch: { p: { woOn: true, regimes: [{ year: 1776, iota: 0.02 }, { year: 1865, iota: 0.266 }, { year: 1877, iota: 0.157 }, { year: 1968, iota: 0.197 }] }, note: 'Fitted to the values stated in the text of Derenoncourt et al. (1870 23, 1920 10, 1930 9.2, 1936 8.9, 1950s 7, 2019 6), with the 1865 write-off. ι: 0.266 in Reconstruction, 0.157 from 1877, 0.197 from 1968.' },
+  recon: { p: { regimes: [{ year: 1776, iota: 0.02 }, { year: 1865, iota: 0.222 }, { year: 1877, iota: 0.17 }, { year: 1968, iota: 0.251 }] }, note: 'Adds an 1877 regime (end of Reconstruction). Fitted: ι = 0.222 in 1865, 0.17 from 1877, 0.251 from 1968. θ = 0.' }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let P = clone(US);
+let activePreset = 'us';
+try { const s = localStorage.getItem('lol-sim-v2'); if (s) { const q = JSON.parse(s); if (q && q.regimes) { P = Object.assign(clone(US), q); activePreset = null; } } } catch (e) {}
+
+// ---------- Controls ----------
+const $ = id => document.getElementById(id);
+const sliders = { phi: v => v.toFixed(4), beta: v => v.toFixed(3), rho: v => v.toFixed(2), r: v => (v * 100).toFixed(1) + '%', g: v => (v * 100).toFixed(1) + '%', lam: v => (v * 100).toFixed(0) + '%', theta: v => v.toFixed(2), k: v => v.toFixed(1), x0: v => v.toFixed(2), memory: v => v.toFixed(0) };
+const nums = ['extYear', 'start', 'thetaStart', 'reformYear', 'reformIota', 'transferYear', 'transferKappa', 'woYear', 'woShare', 'viewFrom', 'viewTo', 'readYear'];
+const checks = ['reformOn', 'transferOn', 'woOn', 'logScale', 'showL0', 'showData'];
+
+function syncUI() {
+  for (const k in sliders) { $(k).value = P[k]; $(k + '_o').textContent = sliders[k](P[k]); }
+  nums.forEach(k => $(k).value = P[k]);
+  checks.forEach(k => $(k).checked = !!P[k]);
+  $('curve').value = P.curve;
+  $('kRow').hidden = $('x0Row').hidden = P.curve === 'linear';
+  $('reformBox').dataset.off = !P.reformOn; $('transferBox').dataset.off = !P.transferOn; $('woBox').dataset.off = !P.woOn;
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.preset === activePreset));
+  $('presetNote').textContent = activePreset ? PRESETS[activePreset].note : 'Your own settings.';
+  renderRegimes();
+}
+function renderRegimes() {
+  const tb = $('regBody'); tb.innerHTML = '';
+  P.regimes.forEach((r, i) => {
+    if (r.dj === undefined) { r.dj = 1; r.df = r.iota; delete r.iota; }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="number" id="ry${i}" step="1" value="${r.year}" aria-label="Regime ${i + 1} start year"></td><td><input type="number" id="rj${i}" min="0" max="1" step="0.05" value="${r.dj}" aria-label="Regime ${i + 1} de jure"></td><td><input type="number" id="ri${i}" min="0" max="1" step="0.01" value="${r.df}" aria-label="Regime ${i + 1} de facto"></td><td class="val" id="rp${i}">${(r.dj * r.df).toFixed(3)}</td><td><button type="button" class="x" aria-label="Remove regime ${i + 1}" ${P.regimes.length < 2 ? 'disabled' : ''}>×</button></td>`;
+    const prod = () => { tr.querySelector(`#rp${i}`).textContent = (r.dj * r.df).toFixed(3); };
+    tr.querySelector(`#ry${i}`).addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { r.year = v; custom(); } });
+    tr.querySelector(`#rj${i}`).addEventListener('change', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { r.dj = Math.min(1, Math.max(0, v)); prod(); custom(); } });
+    tr.querySelector(`#ri${i}`).addEventListener('change', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { r.df = Math.min(1, Math.max(0, v)); prod(); custom(); } });
+    tr.querySelector('button').addEventListener('click', () => { P.regimes.splice(i, 1); custom(); renderRegimes(); });
+    tb.appendChild(tr);
+  });
+}
+function custom() { activePreset = null; $('presetNote').textContent = 'Your own settings.'; document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on')); update(); }
+
+for (const k in sliders) $(k).addEventListener('input', e => { P[k] = parseFloat(e.target.value); $(k + '_o').textContent = sliders[k](P[k]); custom(); });
+nums.forEach(k => $(k).addEventListener('change', e => {
+  let v = parseFloat(e.target.value); if (isNaN(v)) { e.target.value = P[k]; return; }
+  if (k === 'reformIota' || k === 'transferKappa') v = Math.min(1, Math.max(0, v)); else if (k === 'woShare') v = Math.min(0.9, Math.max(0, v)); else v = Math.round(v);
+  P[k] = v; e.target.value = v;
+  if (k === 'viewTo' && v > P.end) P.end = v;
+  if (['viewFrom', 'viewTo', 'readYear'].includes(k)) update(); else custom();
+}));
+checks.forEach(k => $(k).addEventListener('change', e => {
+  P[k] = e.target.checked;
+  if (k === 'reformOn' || k === 'transferOn' || k === 'woOn') { $('reformBox').dataset.off = !P.reformOn; $('transferBox').dataset.off = !P.transferOn; $('woBox').dataset.off = !P.woOn; custom(); } else update();
+}));
+$('curve').addEventListener('change', e => { P.curve = e.target.value; $('kRow').hidden = $('x0Row').hidden = P.curve === 'linear'; custom(); });
+$('addReg').addEventListener('click', () => { const last = P.regimes[P.regimes.length - 1]; P.regimes.push({ year: (last ? last.year : 2000) + 25, dj: last ? DJ(last) : 1, df: last ? DF(last) : 0.5 }); renderRegimes(); custom(); });
+document.querySelectorAll('#presets button').forEach(b => b.addEventListener('click', () => { activePreset = b.dataset.preset; P = Object.assign(clone(US), clone(PRESETS[activePreset].p)); syncUI(); update(); }));
+$('copyBtn').addEventListener('click', () => {
+  const t = $('paramsOut').value;
+  const done = m => { $('copyMsg').textContent = m; setTimeout(() => $('copyMsg').textContent = '', 2500); };
+  try { navigator.clipboard.writeText(t).then(() => done('Copied'), () => { $('paramsOut').select(); done('Selected. Press Ctrl/Cmd+C'); }); }
+  catch (e) { $('paramsOut').select(); done('Selected. Press Ctrl/Cmd+C'); }
+});
+
+// ---------- Chart helper ----------
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function niceTicks(min, max, n) {
+  const span = max - min || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const err = step0 / mag, step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const t = []; for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) t.push(+v.toFixed(10)); return t;
+}
+function drawChart(host, cfg) {
+  host.innerHTML = '';
+  const W = Math.max(300, host.clientWidth || 600), H = cfg.height || Math.round(Math.min(380, Math.max(240, W * 0.42)));
+  const m = { l: 44, r: 12, t: 10, b: 26 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.label }, host);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const [x0, x1] = cfg.xDomain; let [y0, y1] = cfg.yDomain;
+  const log = !!cfg.log;
+  const ty = log ? v => Math.log10(Math.max(v, 1e-6)) : v => v;
+  const X = v => m.l + (v - x0) / (x1 - x0) * iw;
+  const Y = v => m.t + ih - (ty(v) - ty(y0)) / (ty(y1) - ty(y0)) * ih;
+  const g = el('g', {}, svg);
+  // y grid
+  let yt;
+  if (log) { yt = []; const c = [1, 2, 5]; for (let e = Math.floor(Math.log10(y0)); e <= Math.ceil(Math.log10(y1)); e++) c.forEach(k => { const v = k * Math.pow(10, e); if (v >= y0 - 1e-9 && v <= y1 + 1e-9) yt.push(v); }); }
+  else yt = niceTicks(y0, y1, 5);
+  yt.forEach(v => { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: 'var(--grid)', 'stroke-width': 1 }, g); const t = el('text', { x: m.l - 6, y: Y(v) + 3.5, 'text-anchor': 'end' }, g); t.textContent = cfg.yFmt ? cfg.yFmt(v) : v; });
+  niceTicks(x0, x1, Math.max(3, Math.floor(iw / 80))).forEach(v => { if (v < x0 || v > x1) return; el('line', { x1: X(v), x2: X(v), y1: m.t + ih, y2: m.t + ih + 4, stroke: 'var(--rule)' }, g); const t = el('text', { x: X(v), y: H - 8, 'text-anchor': 'middle' }, g); t.textContent = cfg.xFmt ? cfg.xFmt(v) : v; });
+  el('line', { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, stroke: 'var(--rule)' }, g);
+  const clip = 'c' + Math.random().toString(36).slice(2);
+  const defs = el('defs', {}, svg); const cp = el('clipPath', { id: clip }, defs); el('rect', { x: m.l, y: m.t, width: iw, height: ih }, cp);
+  const plot = el('g', { 'clip-path': `url(#${clip})` }, svg);
+  (cfg.vlines || []).forEach(v => { if (v.x < x0 || v.x > x1) return; el('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: m.t + ih, stroke: v.color || 'var(--rule)', 'stroke-dasharray': '3 4', 'stroke-width': 1 }, plot); if (v.label) { const t = el('text', { x: X(v.x) + 4, y: m.t + 11, 'font-size': 10 }, plot); t.textContent = v.label; } });
+  (cfg.hlines || []).forEach(v => { if (v.y < y0 || v.y > y1) return; el('line', { x1: m.l, x2: W - m.r, y1: Y(v.y), y2: Y(v.y), stroke: v.color, 'stroke-dasharray': '2 3', 'stroke-width': 1, opacity: 0.8 }, plot); if (v.label) { const t = el('text', { x: W - m.r - 4, y: Y(v.y) - 4, 'text-anchor': 'end', 'font-size': 10 }, plot); t.textContent = v.label; } });
+  cfg.series.forEach(s => {
+    if (s.points) { s.points.forEach(([a, b]) => { if (a < x0 || a > x1) return; if (s.shape === 'diamond') el('rect', { x: X(a) - 4, y: Y(b) - 4, width: 8, height: 8, fill: s.color, transform: `rotate(45 ${X(a)} ${Y(b)})` }, plot); else if (s.shape === 'square') el('rect', { x: X(a) - 3.5, y: Y(b) - 3.5, width: 7, height: 7, fill: s.color }, plot); else el('circle', { cx: X(a), cy: Y(b), r: 3, fill: s.color, opacity: 0.7 }, plot); }); return; }
+    let d = ''; const cap = v => Math.min(Math.max(v, y0 * (log ? 0.5 : 1) - (log ? 0 : (y1 - y0))), y1 * 4);
+    for (let i = 0; i < s.x.length; i++) { const a = s.x[i]; if (a < x0 - 1 || a > x1 + 1) continue; d += (d ? 'L' : 'M') + X(a).toFixed(1) + ',' + Y(cap(s.y[i])).toFixed(1); }
+    if (s.area) { const base = Y(y0); el('path', { d: d + `L${X(Math.min(x1, s.x[s.x.length - 1]))},${base}L${X(Math.max(x0, s.x[0]))},${base}Z`, fill: s.area, stroke: 'none' }, plot); }
+    el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }, plot);
+  });
+  (cfg.markers || []).forEach(mk => { if (mk.x < x0 || mk.x > x1) return; el('circle', { cx: X(mk.x), cy: Y(mk.y), r: mk.r || 4, fill: mk.fill, stroke: mk.stroke || 'var(--panel)', 'stroke-width': 1.5 }, plot); });
+  // hover
+  if (cfg.hover) {
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; host.appendChild(tip);
+    const vl = el('line', { y1: m.t, y2: m.t + ih, stroke: 'var(--muted)', 'stroke-width': 1, opacity: 0 }, svg);
+    const ov = el('rect', { x: m.l, y: m.t, width: iw, height: ih, fill: 'transparent' }, svg);
+    const move = ev => {
+      const rect = svg.getBoundingClientRect(); const px = (ev.clientX - rect.left) * (W / rect.width);
+      const xv = Math.round(x0 + (px - m.l) / iw * (x1 - x0)); if (xv < x0 || xv > x1) return;
+      vl.setAttribute('x1', X(xv)); vl.setAttribute('x2', X(xv)); vl.setAttribute('opacity', 0.5);
+      tip.innerHTML = cfg.hover(xv); tip.hidden = false;
+      const hx = (X(xv) / W) * rect.width; const tw = tip.offsetWidth;
+      tip.style.left = Math.min(rect.width - tw - 4, Math.max(4, hx + 10)) + 'px'; tip.style.top = '8px';
+    };
+    ov.addEventListener('pointermove', move); ov.addEventListener('pointerdown', move);
+    ov.addEventListener('pointerleave', () => { tip.hidden = true; vl.setAttribute('opacity', 0); });
+  }
+  return { X, Y };
+}
+
+// ---------- Update ----------
+const fmtR = v => !isFinite(v) || v > 9999 ? '>9,999' : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+function valAt(sim, y, arr) { const i = sim.years.indexOf(y); return i < 0 ? NaN : (arr || sim.ratio)[i]; }
+let last = null;
+function update() {
+  if (P.viewTo <= P.viewFrom) P.viewTo = P.viewFrom + 10;
+  P.end = Math.max(P.viewTo, P.readYear, P.reformOn ? P.reformYear : 0, P.transferOn ? P.transferYear : 0, 2200);
+  const sim = simulate(P);
+  const base = simulate(P, { policy: false });
+  const l0 = simulate(P, { lam: 0 });
+  const longEnd = Math.max(P.end, 2025) + 3000;
+  const longSim = simulate(P, { end: longEnd });
+  last = { sim, base, l0 };
+  const off = P.theta === 0;
+  ['thetaPair', 'kRow', 'x0Row', 'memRow'].forEach(id => $(id).classList.toggle('dim', off));
+  $('thetaOff').hidden = !off;
+  const score = pts => { const f = pts.filter(d => d[0] >= 1870 && d[0] >= P.start && d[0] <= P.end); return Math.sqrt(f.reduce((a, [y, v]) => a + Math.pow(Math.log(valAt(sim, y)) - Math.log(v), 2), 0) / f.length); };
+  const shape = pts => { const d = pts.filter(q => q[0] >= P.start && q[0] <= P.end).map(([y, v]) => Math.log(valAt(sim, y)) - Math.log(v)); const m = d.reduce((a, b) => a + b, 0) / d.length; return Math.sqrt(d.reduce((a, b) => a + (b - m) * (b - m), 0) / d.length); };
+  const sA = score(ANCH), sD = score(DATA), sS = shape(SCF);
+  $('fitScore').textContent = isFinite(sA) ? `Fit (log RMSE, lower is better): published values ${sA.toFixed(3)} · digitized points ${sD.toFixed(3)} · SCF shape only, level removed ${sS.toFixed(3)}` : '';
+  const policyOn = P.reformOn || P.transferOn;
+
+  // Readouts
+  const ry = P.readYear; $('ryLabel').textContent = ry;
+  const R = valAt(sim, ry), R0 = valAt(l0, ry);
+  $('roRatio').textContent = fmtR(R);
+  const dataNear = DATA.reduce((b, d) => Math.abs(d[0] - ry) < Math.abs(b[0] - ry) ? d : b, DATA[0]);
+  $('roRatioN').textContent = Math.abs(dataNear[0] - ry) <= 6 ? `Data near ${dataNear[0]}: about ${dataNear[1]}` : (ry < P.start ? 'Before the simulation start' : 'No data point near this year');
+  const extShare = (R - R0) / (R - 1);
+  $('roExt').textContent = isFinite(extShare) && R > 1.0001 ? Math.round(extShare * 100) + '%' : '–';
+  $('roExtN').textContent = isFinite(R0) ? `of the ratio above 1. With λ = 0 the ratio is ${fmtR(R0)}.` : '';
+
+  const finalInst = sim.finalInst;
+  const PF = Object.assign({}, P, { _dj: sim.finalDj });
+  let ssText, ssNote, trap = false;
+  if (P.theta === 0 && finalInst === 0) { ssText = '∞'; ssNote = 'With ι = 0 Subjects draw nothing from the pool, so the gap grows without limit.'; }
+  else if (P.theta === 0 && !P.phi) { ssText = fmtR(1 / Math.max(finalInst, 1e-6)); ssNote = `1/ι with ι = ${finalInst.toFixed(2)}`; }
+  else if (P.theta === 0) { ssText = fmtR(longSim.ratio[longSim.ratio.length - 1]); ssNote = `Above 1/ι = ${fmtR(1 / Math.max(finalInst, 1e-6))} because returns rise with wealth.`; }
+  else {
+    const fps = fixedPoints(finalInst, PF).filter(f => f.stable);
+    const endI = longSim.iota[longSim.iota.length - 1];
+    const lr = 1 / Math.max(endI, 1e-6);
+    ssText = fmtR(lr);
+    if (fps.length > 1) { trap = endI < Math.max(...fps.map(f => f.x)) - 0.01; ssNote = `Stable ratios: ${fps.map(f => fmtR(1 / Math.max(f.x, 1e-6))).join(' or ')}. This path ends in the ${trap ? 'low-integration trap' : 'high-integration state'}.`; }
+    else ssNote = `Effective ι settles at ${endI.toFixed(3)} against ι_inst = ${finalInst.toFixed(2)}.`;
+  }
+  const pill = P.theta > 0 && fixedPoints(finalInst, PF).filter(f => f.stable).length > 1 ? `<span class="pill ${trap ? 'trap' : 'ok'}">${trap ? 'trap' : 'escaped'}</span>` : '';
+  $('roSS').innerHTML = ssText + pill; $('roSSN').textContent = ssNote;
+
+  // How long: from the last intervention, years until within 10% of where the path ends up
+  const lastEvent = Math.max(P.extYear, ...sim.regimes.map(r => r.year), P.transferOn ? P.transferYear : -Infinity);
+  const target = longSim.ratio[longSim.ratio.length - 1];
+  let yrs = null;
+  for (let i = longSim.years.length - 1; i >= 0; i--) {
+    if (longSim.years[i] < lastEvent) break;
+    if (Math.abs(longSim.ratio[i] / target - 1) > 0.10) { yrs = longSim.years[i] + 1 - lastEvent; break; }
+  }
+  if (yrs === null) yrs = 0;
+  $('roLong').innerHTML = yrs >= 2900 ? '>2,900 <small>yrs</small>' : `${yrs.toLocaleString()} <small>yrs</small>`;
+  $('roLongN').textContent = `after the last change (${lastEvent}) to get within 10% of the long-run ratio`;
+
+  // Chart 1
+  const inView = (s) => s.years.map((y, i) => [y, s.ratio[i]]).filter(([y]) => y >= P.viewFrom && y <= P.viewTo).map(d => d[1]).filter(isFinite);
+  let vals = inView(sim).concat(policyOn ? inView(base) : []).concat(P.showL0 ? inView(l0) : []);
+  if (P.showData) vals = vals.concat(DATA.concat(ANCH, SCF).filter(d => d[0] >= P.viewFrom && d[0] <= P.viewTo).map(d => d[1]));
+  let ymax = Math.max(2, ...vals.filter(v => v < 1e5)); let ymin = 1;
+  if (P.logScale) { ymin = Math.max(0.8, Math.min(1, ...vals)); ymax = Math.pow(10, Math.ceil(Math.log10(ymax) * 4) / 4); }
+  else ymax = niceTicks(0, ymax * 1.05, 5).slice(-1)[0] || ymax;
+  const series = [];
+  if (P.showL0) series.push({ x: l0.years, y: l0.ratio, color: 'var(--model)', dash: '5 4', width: 1.5 });
+  if (policyOn) series.push({ x: base.years, y: base.ratio, color: 'var(--ghost)', dash: '5 4', width: 1.75 });
+  series.push({ x: sim.years, y: sim.ratio, color: 'var(--model)', width: 2.5, area: P.logScale ? null : 'var(--model-soft)' });
+  if (P.showData) { series.push({ points: DATA, color: 'var(--data)' }); series.push({ points: ANCH, color: 'var(--data)', shape: 'diamond' }); series.push({ points: SCF, color: 'var(--good)', shape: 'square' }); }
+  let lastLab = -Infinity; const gapY = (P.viewTo - P.viewFrom) / 14;
+  const vlines = sim.regimes.filter((r, i) => i > 0).map(r => { const show = r.year - lastLab >= gapY && r.year >= P.viewFrom; if (show) lastLab = r.year; return { x: r.year, label: show ? 'ι ' + (DJ(r) * DF(r)).toFixed(2) : '' }; });
+  if (P.transferOn) vlines.push({ x: P.transferYear, color: 'var(--good)', label: 'transfer ' + Math.round(P.transferKappa * 100) + '%' });
+  if (P.woOn) vlines.push({ x: P.woYear, color: 'var(--data)', label: '' });
+  vlines.push({ x: P.readYear, color: 'var(--muted)' });
+  const hlines = [{ y: 1, color: 'var(--ghost)' }];
+  if (P.theta === 0 && !P.phi && finalInst > 0) hlines.push({ y: 1 / Math.max(finalInst, 1e-6), color: 'var(--model)', label: '1/ι = ' + fmtR(1 / Math.max(finalInst, 1e-6)) });
+  $('lg-base').hidden = !policyOn; $('lg-l0').hidden = !P.showL0; $('lg-data').hidden = $('lg-anch').hidden = $('lg-scf').hidden = !P.showData;
+  drawChart($('chart1'), {
+    label: 'Citizens to Subjects mean wealth ratio over time', xDomain: [P.viewFrom, P.viewTo], yDomain: [ymin, ymax], log: P.logScale,
+    yFmt: v => v >= 1000 ? (v / 1000) + 'k' : v, series, vlines, hlines,
+    markers: isFinite(R) ? [{ x: ry, y: Math.min(R, ymax), fill: 'var(--model)' }] : [],
+    hover: y => {
+      let s = `<b>${y}</b><br><span style="color:var(--model)">model</span> ${fmtR(valAt(sim, y))}`;
+      if (policyOn) s += `<br><span style="color:var(--muted)">no policy</span> ${fmtR(valAt(base, y))}`;
+      if (P.showL0) s += `<br><span style="color:var(--model)">λ = 0</span> ${fmtR(valAt(l0, y))}`;
+      const d = DATA.find(d => d[0] === y); if (P.showData && d) s += `<br><span style="color:var(--data)">digitized≈</span> ${d[1]}`;
+      const a = ANCH.find(d => d[0] === y); if (P.showData && a) s += `<br><span style="color:var(--data)">stated</span> ${a[1]}`;
+      const c = SCF.find(d => d[0] === y); if (P.showData && c) s += `<br><span style="color:var(--good)">SCF mean</span> ${c[1].toFixed(2)}`;
+      return s;
+    }
+  });
+
+  // Chart 2
+  drawChart($('chart2'), {
+    label: 'Effective and institutional integration over time', height: 240, xDomain: [P.viewFrom, P.viewTo], yDomain: [0, 1], yFmt: v => v.toFixed(1),
+    series: [{ x: sim.years, y: sim.djs, color: 'var(--muted)', dash: '1 3', width: 1.5 }, { x: sim.years, y: sim.inst, color: 'var(--ghost)', dash: '5 4', width: 1.75 }, { x: sim.years, y: sim.sc, color: 'var(--model)', dash: '2 3', width: 1.5 }, { x: sim.years, y: sim.iota, color: 'var(--iota)', width: 2.5 }],
+    vlines: [{ x: P.thetaStart, label: P.theta > 0 ? 'feedback on' : '' }].filter(v => P.theta > 0),
+    hover: y => `<b>${y}</b><br><span style="color:var(--iota)">ι</span> ${valAt(sim, y, sim.iota).toFixed(3)}<br>de jure ${valAt(sim, y, sim.djs).toFixed(2)}<br>de jure × de facto ${valAt(sim, y, sim.inst).toFixed(3)}<br>S/C ${valAt(sim, y, sim.sc).toFixed(3)}` + (P.phi ? `<br>return gap ${(valAt(sim, y, sim.rgap) * 100).toFixed(2)} pts` : '')
+  });
+
+  // Chart 3: fixed points
+  const xs = [], ys = [], diag = [];
+  for (let i = 0; i <= 200; i++) { const x = i / 200; xs.push(x); ys.push((1 - P.theta) * finalInst + PF._dj * P.theta * hFun(x, P)); diag.push(x); }
+  const fps = fixedPoints(finalInst, PF);
+  const endI = sim.iota[sim.iota.length - 1];
+  drawChart($('chart3'), {
+    label: 'Fixed points of effective integration', height: 240, xDomain: [0, 1], yDomain: [0, 1], xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1),
+    series: [{ x: xs, y: diag, color: 'var(--ghost)', dash: '4 4', width: 1.25 }, { x: xs, y: ys, color: 'var(--iota)', width: 2.5 }],
+    markers: fps.map(f => ({ x: f.x, y: f.x, r: 5, fill: f.stable ? 'var(--iota)' : 'var(--panel)', stroke: 'var(--iota)' })).concat([{ x: Math.min(1, Math.max(0, sim.sc[sim.sc.length - 1])), y: endI, r: 3.5, fill: 'var(--model)' }]),
+    hover: null
+  });
+  $('fpNote').textContent = `Horizontal axis: relative wealth S/C. Vertical: the effective ι it induces under ι_inst = ${finalInst.toFixed(2)}. Filled circles are stable equilibria, hollow ones unstable thresholds; the small dot is where the run stands in ${sim.years[sim.years.length - 1]}.` + (P.phi ? ' With φ > 0 the steady state no longer satisfies S/C = ι, so this chart is only approximate.' : '') + (P.theta === 0 ? ' With θ = 0 the line is flat at ι_inst.' : P.curve === 'linear' ? ' With a linear h the only equilibrium is ι_inst; feedback slows convergence without moving it.' : '');
+
+  // Export
+  const exp = { phi: P.phi, beta: P.beta, rho: P.rho, lam: P.lam, r: P.r, g: P.g, ext_year: P.extYear, regimes: P.regimes.map(r => [r.year, DJ(r), DF(r)]), theta: P.theta, h: P.curve, k: P.k, x0: P.x0, memory: P.memory, theta_start: P.thetaStart, writeoff: P.woOn ? [P.woYear, P.woShare] : null, reforms: P.reformOn ? [[P.reformYear, P.reformIota]] : [], transfers: P.transferOn ? [[P.transferYear, P.transferKappa]] : [] };
+  $('paramsOut').value = JSON.stringify(exp);
+  try { localStorage.setItem('lol-sim-v2', JSON.stringify(P)); } catch (e) {}
+}
+
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(update, 120); });
+syncUI(); update();
+</script>
+</body>
+</html>

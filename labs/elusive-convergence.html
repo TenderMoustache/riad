@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elusive Convergence: a lab · Mohamed Berrada</title>
+<meta name="description" content="Move the sliders of a two-country model of trade, investment and dependency, and watch when the poorer country catches up, stalls or falls behind.">
+<meta name="author" content="Mohamed Berrada">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="https://mohamedberrada.com/about.html#ai">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<script src="../assets/site.js"></script>
+<style>
+/* Layout: instrument panel. Parameter rail on the left (world, N, S, variants), four linked charts on the right; stacks on phones. */
+:root {
+  --bg: #f6f1e7; --panel: #fbf8f1; --ink: #26221d; --ink-2: #5c544a; --ink-3: #82786a;
+  --rule: #d8ccb8; --grid: #e9e1d2; --accent: #1f5c4a; --accent-soft: #e1ebe4;
+  --n: #2e5a8a;  /* country N */
+  --s: #b5542f;  /* country S */
+  --w: #82786a;  /* world / reference lines */
+  --alert: #a8321f; --alert-soft: #f6e3dc;
+  --font-display: "Fraunces", "Newsreader", Georgia, serif;
+  --font-body: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-data: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1915; --panel: #24211c; --ink: #ece4d6; --ink-2: #a89d8c; --ink-3: #8a8070;
+    --rule: #3d372f; --grid: #2e2a24; --accent: #6fb39a; --accent-soft: #24332d;
+    --n: #6f9bd0; --s: #e08a64; --w: #8a8070; --alert: #f08a78; --alert-soft: #3a221d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1915; --panel: #24211c; --ink: #ece4d6; --ink-2: #a89d8c; --ink-3: #8a8070;
+  --rule: #3d372f; --grid: #2e2a24; --accent: #6fb39a; --accent-soft: #24332d;
+  --n: #6f9bd0; --s: #e08a64; --w: #8a8070; --alert: #f08a78; --alert-soft: #3a221d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 40px;
+}
+a { color: var(--accent); }
+.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 18px; }
+.lab-top, .lab-foot { max-width: 1320px; margin: 0 auto; color: var(--ink-2, var(--muted)); font-family: "Newsreader", Georgia, serif; }
+.lab-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px;
+  border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 18px; font-size: 15px; }
+.lab-top a { color: inherit; text-decoration: none; }
+.lab-top a:hover { text-decoration: underline; }
+.lab-top .ar { font-family: "Amiri", serif; font-size: 1.1em; }
+.lab-top .en { font-style: italic; }
+.lab-top .who { font-family: "Fraunces", Georgia, serif; color: var(--ink); }
+.lab-foot { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 8px; font-size: 14px; display: grid; gap: 6px; }
+.lab-foot p { margin: 0; }
+.lab-foot button { font: inherit; font-size: 13px; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+header.lab { display: grid; gap: 8px; }
+h1 { font-family: var(--font-display); font-weight: 500; font-size: 2rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.kicker { font-style: italic; color: var(--ink-2); margin: 0; }
+.lede { color: var(--ink-2); max-width: 78ch; margin: 0; font-size: 1.05rem; }
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.rail { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 12px; }
+@media (min-width: 901px) { .rail { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; } }
+.presets-label { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { font: 500 13px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.btn:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.preset-note { font-size: 13px; color: var(--ink-2); min-height: 1.2em; }
+details { border-top: 1px solid var(--rule); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 600; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+summary .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+summary::after { content: "+"; font-family: var(--font-data); }
+details[open] summary::after { content: "−"; }
+.group { display: grid; gap: 10px; margin-top: 10px; }
+.ctl { display: grid; gap: 3px; }
+.ctl .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ctl label { font-size: 14px; }
+.ctl label .sym { font-style: italic; font-size: 1.05em; margin-right: 4px; }
+.ctl output { font-family: var(--font-data); font-size: 12px; font-variant-numeric: tabular-nums; background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; }
+.ctl .help { font-size: 12.5px; color: var(--ink-3); }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+select { font: 14px var(--font-body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 6px; width: 100%; }
+.main { display: grid; gap: 16px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.tile .k { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); }
+.tile .v { font-family: var(--font-data); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.tile.alert { border-color: var(--alert); background: var(--alert-soft); }
+.tile.alert .v { color: var(--alert); }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; margin: 0; }
+.card .sub { font-size: 13px; color: var(--ink-2); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 20px; height: 0; border-top: 2px solid; display: inline-block; }
+.sw.dash { border-top-style: dashed; }
+.sw.dot { border-top-style: dotted; border-top-width: 3px; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-family: var(--font-data); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font-family: var(--font-data); font-size: 11.5px; color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,0.12); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-family: var(--font-data); font-size: 12px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: var(--font-body); font-weight: 600; color: var(--ink-2); font-size: 13px; }
+td.neg { color: var(--alert); }
+.note { font-size: 14px; color: var(--ink-2); max-width: 88ch; display: grid; gap: 8px; }
+.note p { margin: 0; }
+.variant-badge { font: 600 11px var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.variant-badge.mod { background: var(--alert-soft); color: var(--alert); }
+</style>
+</head>
+<body>
+<header class="lab-top"><nav aria-label="Where you are"><a href="../index.html"><span class="ar" lang="ar">الدار</span> <span class="en">the house</span></a> › <a href="../rooms/matbakh.html"><span class="ar" lang="ar">المطبخ</span> <span class="en">the kitchen</span></a> › <a href="../projects.html#labs">labs</a></nav><a class="who" href="../index.html">Mohamed Berrada <span class="ar" lang="ar">محمد برادة</span></a></header>
+<div class="wrap">
+  <header class="lab">
+    <h1>Elusive Convergence</h1>
+    <p class="kicker">A lab for the working paper <a href="../publications.html#convergence"><em>Elusive Convergence: Accumulation on a World Scale and Structural Dependency</em></a></p>
+    <p class="lede">Two countries, a rich North (N) and a poorer South (S), trade and invest in each other. Each year a country's output
+      grows at its own rate, plus what it earns from trade. What trade earns depends on prices: a country can price its exports and imports
+      on its own income or on the world's (φ and δ). Each country can also invest part of its savings in the other and take some of the profits
+      home (ι and π). Start from one of the paper's figures, then move the sliders and watch when the South catches up, stalls or falls behind.
+      The South can grow faster every single year and still never catch up.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="rail" aria-label="Model parameters">
+      <span class="presets-label">The paper's figures</span>
+      <div class="presets" role="group" aria-label="Presets" id="presets"></div>
+      <div class="preset-note" id="preset-note"></div>
+
+      <details open><summary>World</summary><div class="group" id="g-world"></div></details>
+      <details open><summary><span><span class="dot" style="background:var(--n)"></span>Country N</span></summary><div class="group" id="g-n"></div></details>
+      <details open><summary><span><span class="dot" style="background:var(--s)"></span>Country S</span></summary><div class="group" id="g-s"></div></details>
+      <details><summary>Accounting variants</summary><div class="group" id="g-var"></div></details>
+    </aside>
+
+    <section class="main" aria-live="polite">
+      <div class="tiles">
+        <div class="tile"><span class="k" id="k-ratio">GNI ratio N/S, final year</span><span class="v" id="t-ratio">–</span><span class="s" id="s-ratio"></span></div>
+        <div class="tile"><span class="k">S overtakes N (GNI)</span><span class="v" id="t-cross">–</span><span class="s" id="s-cross"></span></div>
+        <div class="tile" id="tile-neg"><span class="k">S income turns negative</span><span class="v" id="t-neg">–</span><span class="s" id="s-neg"></span></div>
+        <div class="tile"><span class="k">World trade imbalance, final year</span><span class="v" id="t-imb">–</span><span class="s">ρ·NX<sub>N</sub> + (1−ρ)·NX<sub>S</sub> as a share of world GDP; zero if trade adds up</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Income per person</h2>
+          <span class="variant-badge" id="badge">Model as in the paper</span>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="border-color:var(--n)"></i>N GDP</span>
+          <span><i class="sw dash" style="border-color:var(--n)"></i>N GNI</span>
+          <span><i class="sw" style="border-color:var(--s)"></i>S GDP</span>
+          <span><i class="sw dash" style="border-color:var(--s)"></i>S GNI</span>
+        </div>
+        <div class="chart" id="ch-levels"></div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <div class="card-head"><h2>Income ratio N/S</h2></div>
+          <div class="legend">
+            <span><i class="sw" style="border-color:var(--n)"></i>GDP ratio</span>
+            <span><i class="sw dash" style="border-color:var(--s)"></i>GNI ratio</span>
+            <span><i class="sw dot" style="border-color:var(--w)"></i>Equality</span>
+          </div>
+          <div class="chart" id="ch-ratio"></div>
+          <p class="sub" id="ratio-note"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Net exports per person</h2></div>
+          <div class="legend">
+            <span><i class="sw" style="border-color:var(--n)"></i>N</span>
+            <span><i class="sw dash" style="border-color:var(--s)"></i>S</span>
+            <span><i class="sw dot" style="border-color:var(--w)"></i>World imbalance</span>
+          </div>
+          <div class="chart" id="ch-trade"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Foreign investment and profits per person</h2></div>
+        <div class="legend">
+          <span><i class="sw" style="border-color:var(--n)"></i>N's stock in S</span>
+          <span><i class="sw" style="border-color:var(--s)"></i>S's stock in N</span>
+          <span><i class="sw dash" style="border-color:var(--n)"></i>Profits repatriated to N</span>
+          <span><i class="sw dash" style="border-color:var(--s)"></i>Profits repatriated to S</span>
+        </div>
+        <div class="chart" id="ch-fdi"></div>
+        <p class="sub" id="fdi-note"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Values at selected years</h2></div>
+        <div class="tablewrap"><table id="tbl"></table></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Limits of the model</h2></div>
+        <div class="note">
+          <p>This page runs the paper's simulation loop year by year and matches it to floating-point precision. Presets marked ≈ are
+            close fits to the paper's figures, not exact reproductions: Figures 1–4, 8 and 9 reproduce with the settings shown, and the settings
+            behind Figures 5–7 are approximate.</p>
+          <p>Some simplifications are worth knowing. The population share weights world income, but the starting incomes assume equal
+            populations and a world average of 100. Exports and imports are priced on last year's income. Foreign investment and repatriated
+            profits enter GNI but not GDP. Nothing forces one country's exports to equal the other's imports, so world trade need not balance:
+            the fourth tile shows by how much. With strong import pricing, the South's income can turn negative, which has no economic meaning;
+            the page flags it when it happens.</p>
+          <p>The two accounting switches at the bottom of the panel try other choices against the model as written in the paper.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="lab-foot"><p>Mohamed Berrada · <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>: share and adapt it, not for profit, with my name on it.</p><p>Built with the help of Claude (Anthropic). Questions, or found a bug? <a data-mail="contact|mohamedberrada.com" href="../about.html#contact">Write to me</a>.</p><p><a href="../projects.html#labs">← back to the labs</a> · <button class="theme-toggle" type="button">light / dark</button></p></footer>
+</div>
+
+<script>
+// ---------- model: the paper's simulation loop ----------
+function simulateEC(p) {
+  const T = p.T, rho = p.rho, z = () => new Array(T).fill(0);
+  const y_n = z(), y_s = z(), gn = z(), gs = z(), Fn = z(), Fs = z(), Pn = z(), Ps = z();
+  const xn = z(), mn = z(), xs = z(), ms = z(), repN = z(), repS = z();
+  if (p.ratio0 < 1) { y_s[0] = p.w * 2 / (1 + p.ratio0); y_n[0] = y_s[0] * p.ratio0; }
+  else { y_n[0] = p.w * 2 * p.ratio0 / (1 + p.ratio0); y_s[0] = y_n[0] / p.ratio0; }
+  gn[0] = y_n[0]; gs[0] = y_s[0];
+  const sNS = p.scale ? rho / (1 - rho) : 1, sSN = p.scale ? (1 - rho) / rho : 1;
+  for (let t = 1; t < T; t++) {
+    const i_n = (1 - p.c_n) * y_n[t - 1], i_s = (1 - p.c_s) * y_s[t - 1];
+    const fn = p.iota_n * i_n, fs = p.iota_s * i_s;
+    Fn[t] = Fn[t - 1] + fn + (1 - p.pi_n) * Pn[t - 1];
+    Fs[t] = Fs[t - 1] + fs + (1 - p.pi_s) * Ps[t - 1];
+    Pn[t] = Fn[t] * p.g_s; Ps[t] = Fs[t] * p.g_n;
+    const W = rho * y_n[t - 1] + (1 - rho) * y_s[t - 1];
+    xn[t] = ((1 - p.phi_n) * y_n[t - 1] + p.phi_n * W) * p.xi_n;
+    mn[t] = ((1 - p.delta_n) * y_n[t - 1] + p.delta_n * W) * p.mu_n;
+    xs[t] = ((1 - p.phi_s) * y_s[t - 1] + p.phi_s * W) * p.xi_s;
+    ms[t] = ((1 - p.delta_s) * y_s[t - 1] + p.delta_s * W) * p.mu_s;
+    gn[t] = gn[t - 1] * (1 + p.g_n) + xn[t] - mn[t];
+    gs[t] = gs[t - 1] * (1 + p.g_s) + xs[t] - ms[t];
+    repN[t] = p.pi_n * Pn[t]; repS[t] = p.pi_s * Ps[t];
+    if (p.gni === "primary") {
+      y_n[t] = gn[t] + repN[t] - repS[t] * sSN;
+      y_s[t] = gs[t] + repS[t] - repN[t] * sNS;
+    } else {
+      y_n[t] = gn[t] - fn + repN[t] - repS[t] * sSN + fs * sSN;
+      y_s[t] = gs[t] - fs + repS[t] - repN[t] * sNS + fn * sNS;
+    }
+  }
+  return { y_n, y_s, gdp_n: gn, gdp_s: gs, Fn, Fs, xn, mn, xs, ms, repN, repS };
+}
+
+// ---------- parameters ----------
+const BASE = { T: 70, ratio0: 11, w: 100, rho: 0.5,
+  c_n: 0.8, g_n: 0.03, xi_n: 0, mu_n: 0, phi_n: 0, delta_n: 0, iota_n: 0, pi_n: 0,
+  c_s: 0.8, g_s: 0.07, xi_s: 0, mu_s: 0, phi_s: 0, delta_s: 0, iota_s: 0, pi_s: 0,
+  gni: "code", scale: false };
+const T10 = { phi_n: 0.5, delta_n: 0.5, phi_s: 0.5, delta_s: 0.5 };
+const PRESETS = [
+  { id: "f1", label: "Fig 1 Autarky", p: {}, note: "No trade, no foreign investment. S grows faster and overtakes N in year 63." },
+  { id: "f2", label: "Fig 2 S deficit", p: { ...T10, xi_n: 0.10, mu_n: 0.09, xi_s: 0.09, mu_s: 0.10 }, note: "Neutral pricing (φ = δ = 0.5), S imports exceed exports by 10%. S does not catch up within 70 years." },
+  { id: "f3", label: "Fig 3 S surplus", p: { ...T10, xi_n: 0.09, mu_n: 0.10, xi_s: 0.10, mu_s: 0.09 }, note: "Mirror image: S runs a 10% surplus and overtakes N in year 39." },
+  { id: "f4", label: "Fig 4 δ = 0.72", p: { ...T10, xi_n: 0.09, mu_n: 0.10, xi_s: 0.10, mu_s: 0.09, delta_n: 0.72, delta_s: 0.72 }, note: "Fig 3 with import pricing δ = 0.72 for both countries. S income turns negative in year 22." },
+  { id: "f5", label: "≈ Fig 5 20% surplus", p: { ...T10, xi_n: 0.09, mu_n: 0.10, xi_s: 0.11, mu_s: 0.09, delta_n: 0.72, delta_s: 0.72 }, note: "Close fit, not exact: S surplus raised to 20%." },
+  { id: "f6", label: "≈ Fig 6 φN = 0.4", p: { ...T10, xi_n: 0.09, mu_n: 0.10, xi_s: 0.11, mu_s: 0.09, delta_n: 0.72, delta_s: 0.72, phi_n: 0.4 }, note: "Close fit, not exact: Fig 5 with N pricing its exports nearer its own income." },
+  { id: "f7", label: "≈ Fig 7 φN = φS = 0.4", p: { ...T10, xi_n: 0.09, mu_n: 0.10, xi_s: 0.11, mu_s: 0.09, delta_n: 0.72, delta_s: 0.72, phi_n: 0.4, phi_s: 0.4 }, note: "Close fit, not exact: S also loses export pricing power." },
+  { id: "f8", label: "Figs 8–9 FDI", p: { iota_n: 0.2, pi_n: 0.5 }, note: "N invests 20% of its savings in S and takes half the profits home. GNI ratio 1.25 in year 60." },
+  { id: "fx", label: "ιN = 0.5", p: { iota_n: 0.5, pi_n: 0.5 }, note: "N invests half its savings in S and takes half the profits home. No GNI convergence within 70 years." }
+];
+let P = { ...BASE }, active = "f1";
+
+const CTRL = {
+  "g-world": [
+    { id: "T", label: "Years simulated", min: 20, max: 200, step: 1, int: true },
+    { id: "ratio0", sym: "ω", label: "Initial income ratio N/S", min: 1, max: 30, step: 0.5 },
+    { id: "rho", sym: "ρ", label: "N's population share", min: 0.05, max: 0.95, step: 0.01, help: "Weights world income; the starting incomes still assume equal populations" }
+  ],
+  "g-n": "n", "g-s": "s",
+  "g-var": [
+    { id: "gni", type: "select", label: "GNI definition", options: [["code", "As in the paper: GDP ± FDI flows ± repatriated profits"], ["primary", "Primary income only: GDP ± repatriated profits"]] },
+    { id: "scale", type: "select", label: "Cross-border flows per person", options: [["0", "As in the paper: added one for one"], ["1", "Scaled by relative population"]], help: "Only matters when ρ ≠ 0.5" }
+  ]
+};
+function countryCtrls(c) {
+  const C = c.toUpperCase();
+  return [
+    { id: `g_${c}`, sym: "g", label: `Growth rate of ${C}`, min: 0, max: 0.12, step: 0.005, pct: true },
+    { id: `c_${c}`, sym: "c", label: "Consumption rate", min: 0.5, max: 0.99, step: 0.01, help: "Savings (1 − c) fund foreign investment only" },
+    { id: `xi_${c}`, sym: "ξ", label: "Exports / income", min: 0, max: 0.4, step: 0.005 },
+    { id: `mu_${c}`, sym: "μ", label: "Imports / income", min: 0, max: 0.4, step: 0.005 },
+    { id: `phi_${c}`, sym: "φ", label: "Export price weight on world income", min: 0, max: 1, step: 0.01 },
+    { id: `delta_${c}`, sym: "δ", label: "Import price weight on world income", min: 0, max: 1, step: 0.01 },
+    { id: `iota_${c}`, sym: "ι", label: "Share of savings invested abroad", min: 0, max: 1, step: 0.01 },
+    { id: `pi_${c}`, sym: "π", label: "Share of foreign profits taken home", min: 0, max: 1, step: 0.01 }
+  ];
+}
+function allCtrls() { return Object.entries(CTRL).flatMap(([g, l]) => (typeof l === "string" ? countryCtrls(l) : l).map(c => ({ ...c, group: g }))); }
+const fmtC = (c, v) => c.int ? String(Math.round(v)) : c.pct ? (v * 100).toFixed(1) + "%" : (c.step < 0.01 ? v.toFixed(3) : v.toFixed(2));
+
+function buildControls() {
+  for (const c of allCtrls()) {
+    const g = document.getElementById(c.group), wrap = document.createElement("div");
+    wrap.className = "ctl";
+    if (c.type === "select") {
+      wrap.innerHTML = `<div class="row"><label for="c-${c.id}">${c.label}</label></div><select id="c-${c.id}">${c.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>${c.help ? `<span class="help">${c.help}</span>` : ""}`;
+    } else {
+      wrap.innerHTML = `<div class="row"><label for="c-${c.id}">${c.sym ? `<span class="sym">${c.sym}</span>` : ""}${c.label}</label><output id="o-${c.id}"></output></div><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}">${c.help ? `<span class="help">${c.help}</span>` : ""}`;
+    }
+    g.appendChild(wrap);
+    const el = wrap.querySelector(`#c-${c.id}`);
+    el.addEventListener("input", () => {
+      if (c.id === "scale") P.scale = el.value === "1";
+      else if (c.type === "select") P[c.id] = el.value;
+      else P[c.id] = parseFloat(el.value);
+      setActive(null); syncOutputs(); render();
+    });
+  }
+}
+function syncControls() {
+  for (const c of allCtrls()) {
+    const el = document.getElementById(`c-${c.id}`);
+    el.value = c.id === "scale" ? (P.scale ? "1" : "0") : P[c.id];
+  }
+  syncOutputs();
+}
+function syncOutputs() { for (const c of allCtrls()) { const o = document.getElementById(`o-${c.id}`); if (o) o.textContent = fmtC(c, P[c.id]); } }
+function setActive(id) {
+  active = id;
+  document.querySelectorAll("#presets .btn").forEach(b => b.classList.toggle("primary", b.dataset.id === id));
+  const pr = PRESETS.find(x => x.id === id);
+  document.getElementById("preset-note").textContent = pr ? pr.note : "Your own settings.";
+}
+function applyPreset(id) { P = { ...BASE, ...PRESETS.find(x => x.id === id).p }; syncControls(); setActive(id); render(); }
+
+// ---------- charts ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, a, parent) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
+function niceTicks(lo, hi, n) {
+  const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= n) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+const fmtN = v => { const a = Math.abs(v); return a >= 1000 ? v.toFixed(0) : a >= 100 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3); };
+function lineChart(container, cfg) {
+  container.innerHTML = "";
+  const W = Math.max(300, container.clientWidth || 600), H = cfg.height || 280;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.aria || "" }, container);
+  const m = { l: 56, r: 14, t: 10, b: 28 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const n = cfg.x.length, X = i => m.l + i / (n - 1) * iw;
+  let vals = cfg.series.flatMap(s => s.y.filter(v => v !== null && isFinite(v)));
+  if (cfg.extraY) vals = vals.concat(cfg.extraY);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (cfg.ymin !== undefined) lo = Math.min(lo, cfg.ymin);
+  if (cfg.ycap !== undefined) hi = Math.min(hi, cfg.ycap);
+  if (hi - lo < 1e-9) { hi = lo + 1; }
+  const pad = (hi - lo) * 0.04; lo -= lo < 0 ? pad : 0; hi += pad;
+  const Y = v => m.t + ih - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * ih;
+  const ticks = niceTicks(lo, hi, 5), stepT = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
+  const dec = Math.max(0, -Math.floor(Math.log10(stepT) + 1e-9));
+  for (const v of ticks) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 ? "var(--ink-3)" : "var(--grid)", "stroke-width": 1 }, svg);
+    const t = el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, svg); t.textContent = v.toFixed(dec);
+  }
+  for (const v of niceTicks(0, n - 1, Math.max(3, Math.floor(iw / 80)))) { const t = el("text", { x: X(v), y: H - 8, "text-anchor": "middle" }, svg); t.textContent = v; }
+  for (const r of (cfg.refs || [])) if (r >= lo && r <= hi) el("line", { x1: m.l, x2: W - m.r, y1: Y(r), y2: Y(r), stroke: "var(--w)", "stroke-width": 1.5, "stroke-dasharray": "2 3" }, svg);
+  for (const s of cfg.series) {
+    let d = "", pen = false;
+    s.y.forEach((v, i) => { if (v === null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round" }, svg);
+  }
+  const hov = el("g", { visibility: "hidden" }, svg);
+  const vl = el("line", { y1: m.t, y2: m.t + ih, stroke: "var(--ink-3)" }, hov);
+  const dots = cfg.series.map(s => el("circle", { r: 4, fill: s.color, stroke: "var(--panel)", "stroke-width": 2 }, hov));
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; container.appendChild(tip);
+  const hit = el("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent" }, svg);
+  const move = e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width;
+    const i = Math.min(n - 1, Math.max(0, Math.round((sx - m.l) / iw * (n - 1)))), px = X(i);
+    hov.setAttribute("visibility", "visible"); vl.setAttribute("x1", px); vl.setAttribute("x2", px);
+    cfg.series.forEach((s, j) => { const v = s.y[i]; dots[j].setAttribute("visibility", v === null || !isFinite(v) ? "hidden" : "visible"); if (v !== null && isFinite(v)) { dots[j].setAttribute("cx", px); dots[j].setAttribute("cy", Y(v)); } });
+    tip.hidden = false;
+    tip.innerHTML = `<div>Year ${i}</div>` + cfg.series.map(s => `<div><span style="color:${s.color}">●</span> ${s.name}: ${s.y[i] === null || !isFinite(s.y[i]) ? "n/a" : fmtN(s.y[i])}</div>`).join("");
+    const left = px / W * r.width; tip.style.top = "6px";
+    tip.style.left = (left > r.width * 0.55 ? left - tip.offsetWidth - 10 : left + 10) + "px";
+  };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointerleave", () => { hov.setAttribute("visibility", "hidden"); tip.hidden = true; });
+}
+
+// ---------- render ----------
+function render() {
+  const r = simulateEC(P), T = P.T, last = T - 1;
+  const modified = P.gni !== "code" || P.scale;
+  const badge = document.getElementById("badge");
+  badge.textContent = modified ? "Variant, not in the paper" : "Model as in the paper"; badge.classList.toggle("mod", modified);
+
+  const gniRatio = r.y_n.map((v, i) => r.y_s[i] > 0 ? v / r.y_s[i] : null);
+  const gdpRatio = r.gdp_n.map((v, i) => r.gdp_s[i] > 0 ? v / r.gdp_s[i] : null);
+  document.getElementById("k-ratio").textContent = `GNI ratio N/S, year ${last}`;
+  document.getElementById("t-ratio").textContent = gniRatio[last] === null ? "n/a" : gniRatio[last].toFixed(2);
+  document.getElementById("s-ratio").textContent = gdpRatio[last] === null ? "S income is not positive" : `GDP ratio ${gdpRatio[last].toFixed(2)}; starts at ${P.ratio0}`;
+  const cross = r.y_s.findIndex((v, i) => i > 0 && v >= r.y_n[i]);
+  const crossG = r.gdp_s.findIndex((v, i) => i > 0 && v >= r.gdp_n[i]);
+  document.getElementById("t-cross").textContent = cross > 0 ? `year ${cross}` : "not reached";
+  document.getElementById("s-cross").textContent = crossG > 0 ? `GDP: year ${crossG}` : `GDP: not within ${last} years`;
+  const neg = r.y_s.findIndex(v => v <= 0);
+  document.getElementById("t-neg").textContent = neg >= 0 ? `year ${neg}` : "never";
+  document.getElementById("s-neg").textContent = neg >= 0 ? "Negative income per person has no economic meaning; growth then compounds the negative level" : `Within ${last} years`;
+  document.getElementById("tile-neg").classList.toggle("alert", neg >= 0);
+  const nxN = r.xn.map((v, i) => v - r.mn[i]), nxS = r.xs.map((v, i) => v - r.ms[i]);
+  const imb = nxN.map((v, i) => P.rho * v + (1 - P.rho) * nxS[i]);
+  const wGDP = P.rho * r.gdp_n[last] + (1 - P.rho) * r.gdp_s[last];
+  document.getElementById("t-imb").textContent = (imb[last] / Math.abs(wGDP) * 100).toFixed(2) + "%";
+
+  const x = r.y_n.map((_, i) => i);
+  lineChart(document.getElementById("ch-levels"), { x, height: 320, aria: "Income per person over time", series: [
+    { name: "N GDP", y: r.gdp_n, color: "var(--n)", width: 2.5 },
+    { name: "N GNI", y: r.y_n, color: "var(--n)", dash: "7 4" },
+    { name: "S GDP", y: r.gdp_s, color: "var(--s)", width: 2.5 },
+    { name: "S GNI", y: r.y_s, color: "var(--s)", dash: "7 4" }], refs: [0] });
+  const finite = gdpRatio.concat(gniRatio).filter(v => v !== null);
+  const cap = Math.max(2, Math.min(Math.max(...finite), Math.max(P.ratio0 * 1.6, 3)));
+  const capped = a => a.map(v => v !== null && v > cap ? null : v);
+  lineChart(document.getElementById("ch-ratio"), { x, height: 250, ymin: 0, ycap: cap, refs: [1], aria: "Income ratio", series: [
+    { name: "GDP ratio", y: capped(gdpRatio), color: "var(--n)" }, { name: "GNI ratio", y: capped(gniRatio), color: "var(--s)", dash: "7 4" }] });
+  const brk = Math.max(...finite) > cap;
+  document.getElementById("ratio-note").textContent = (neg >= 0 ? `The ratio stops in year ${neg - 1}, when S income reaches zero. ` : "") + (brk ? `Values above ${cap.toFixed(1)} are left off the chart; the table shows them.` : "");
+  document.getElementById("fdi-note").textContent = r.Fn[last] === 0 && r.Fs[last] === 0 ? "No foreign investment in this run. Raise ι for either country to see stocks and profit flows." : "";
+  lineChart(document.getElementById("ch-trade"), { x, height: 250, refs: [0], aria: "Net exports", series: [
+    { name: "N", y: nxN, color: "var(--n)" }, { name: "S", y: nxS, color: "var(--s)", dash: "7 4" },
+    { name: "World imbalance", y: imb, color: "var(--w)", dash: "2 3" }] });
+  lineChart(document.getElementById("ch-fdi"), { x, height: 240, refs: [0], aria: "Foreign investment", series: [
+    { name: "N's stock in S", y: r.Fn, color: "var(--n)" }, { name: "S's stock in N", y: r.Fs, color: "var(--s)" },
+    { name: "Repatriated to N", y: r.repN, color: "var(--n)", dash: "7 4" }, { name: "Repatriated to S", y: r.repS, color: "var(--s)", dash: "7 4" }] });
+
+  const yrs = [0, 10, 20, 30, 40, 50, 60, 69, 100, 150, 199].filter(t => t <= last);
+  if (!yrs.includes(last)) yrs.push(last);
+  const row = (name, arr, f) => `<tr><td>${name}</td>${yrs.map(t => { const v = arr[t]; return `<td${v !== null && v < 0 ? ' class="neg"' : ""}>${v === null ? "n/a" : f(v)}</td>`; }).join("")}</tr>`;
+  document.getElementById("tbl").innerHTML = `<thead><tr><th>Year</th>${yrs.map(t => `<th>${t}</th>`).join("")}</tr></thead><tbody>` +
+    row("N GDP", r.gdp_n, fmtN) + row("N GNI", r.y_n, fmtN) + row("S GDP", r.gdp_s, fmtN) + row("S GNI", r.y_s, fmtN) +
+    row("GNI ratio N/S", gniRatio, v => v.toFixed(2)) + `</tbody>`;
+}
+
+// ---------- wire up ----------
+const pr = document.getElementById("presets");
+for (const x of PRESETS) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.id = x.id; b.textContent = x.label; b.addEventListener("click", () => applyPreset(x.id)); pr.appendChild(b); }
+buildControls();
+let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(render, 80); }).observe(document.querySelector(".main"));
+applyPreset("f1");
+</script>
+</body>
+</html>
